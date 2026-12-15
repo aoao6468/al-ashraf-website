@@ -3068,6 +3068,30 @@ form.addEventListener(
                 profile.role === "member"
             ) {
 
+                // Approved media managers use the limited media dashboard.
+                const {
+                    data: canManageMedia,
+                    error: mediaPermissionError
+                } = await supabaseClient.rpc("is_media_manager");
+
+                if (mediaPermissionError) {
+                    console.error("Media permission check failed:", mediaPermissionError);
+                }
+
+                if (canManageMedia === true) {
+                    localStorage.setItem("rememberEmail", emailValue);
+                    showMessage(
+                        "تم تسجيل الدخول بنجاح، جارٍ فتح لوحة إدارة الإعلام...",
+                        "success"
+                    );
+
+                    setTimeout(function () {
+                        window.location.replace("admin.html");
+                    }, 700);
+
+                    return;
+                }
+
                 localStorage.setItem(
                     "rememberEmail",
                     emailValue
