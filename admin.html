@@ -5997,6 +5997,7 @@ let deleteImageId = null;
 let currentUser = null;
 
 let currentAdminProfile = null;
+let currentIsMediaManager = false;
 
 
 /* =========================================================
@@ -6183,24 +6184,27 @@ async function checkAuthentication() {
             adminProfile.role ===
             "admin";
 
-
         const isApproved =
             adminProfile.status ===
             "approved";
 
+        // Media managers are approved members with a separate,
+        // database-controlled permission. They are NOT promoted to admin.
+        const { data: mediaPermission, error: mediaPermissionError } =
+            await supabaseClient.rpc("is_media_manager");
 
-        if (
-            !isAdmin ||
-            !isApproved
-        ) {
-
-            console.warn(
-                "User is not an approved admin."
-            );
-
-            return false;
+        if (mediaPermissionError) {
+            console.error("Media permission check failed:", mediaPermissionError);
         }
 
+        currentIsMediaManager =
+            isApproved &&
+            mediaPermission === true;
+
+        if ((!isAdmin || !isApproved) && !currentIsMediaManager) {
+            console.warn("User is neither an approved admin nor an approved media manager.");
+            return false;
+        }
 
         currentAdminProfile =
             adminProfile;
@@ -6282,6 +6286,46 @@ async function updateAdminProfile() {
 
 
 /* =========================================================
+   MEDIA MANAGER LIMITED INTERFACE
+========================================================= */
+function configureMediaManagerView() {
+    const allowedSections = new Set(["images", "gallery"]);
+
+    document.querySelectorAll(".sidebar-nav a[onclick]").forEach((link) => {
+        const match = link.getAttribute("onclick")?.match(/showSection\('([^']+)'/);
+        if (!match || !allowedSections.has(match[1])) {
+            link.style.display = "none";
+        } else {
+            link.style.display = "";
+        }
+    });
+
+    document.querySelectorAll(".sidebar-nav .nav-label").forEach((label) => {
+        label.style.display = "none";
+    });
+
+    const imagesLink = document.querySelector('.sidebar-nav a[onclick*="showSection(\\'images\\'"]');
+    if (imagesLink) {
+        const label = document.createElement("div");
+        label.className = "nav-label";
+        label.textContent = "Media Management";
+        label.style.marginTop = "25px";
+        imagesLink.parentNode.insertBefore(label, imagesLink);
+    }
+
+    ["dashboard", "projects", "members", "applications", "settings"].forEach((name) => {
+        const section = document.getElementById(name + "-section");
+        if (section) section.style.display = "none";
+    });
+
+    const brandSubtitle = document.querySelector(".sidebar-brand-text span");
+    if (brandSubtitle) brandSubtitle.textContent = "Media Management";
+
+    const imagesLink = document.querySelector('.sidebar-nav a[onclick*="showSection(\\'images\\'"]');
+    showSection("images", imagesLink || null);
+}
+
+/* =========================================================
    DOM READY
 ========================================================= */
 
@@ -6313,26 +6357,23 @@ document.addEventListener(
         );
 
 
-        await loadApplicationReception();
-
-        await loadImages();
-
-        await loadMembers();
-
-        renderProjects();
-
-        renderGallery();
-
-        renderActivities();
-
-        updateStats();
-
-        updateMemberStats();
-
-        populateProjectImages();
-
-        setupDragAndDrop();
-
+        if (currentIsMediaManager) {
+            configureMediaManagerView();
+            await loadImages();
+            renderGallery();
+            setupDragAndDrop();
+        } else {
+            await loadApplicationReception();
+            await loadImages();
+            await loadMembers();
+            renderProjects();
+            renderGallery();
+            renderActivities();
+            updateStats();
+            updateMemberStats();
+            populateProjectImages();
+            setupDragAndDrop();
+        }
 
         const savedLanguage =
             localStorage.getItem(
@@ -6406,6 +6447,10 @@ function showSection(
     section,
     element
 ) {
+
+    if (currentIsMediaManager && !["images", "gallery"].includes(section)) {
+        return;
+    }
 
     const sections = [
     "dashboard",
