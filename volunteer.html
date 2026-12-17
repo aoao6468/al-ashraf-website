@@ -2183,23 +2183,38 @@
                             <label for="highSchoolSpecialization">
 
                                 <span
-                                    data-ar="لو كنت طالب ثانوي ما هو تخصصك؟"
-                                    data-en="If you are a high school student, what is your specialization?">
+                                    data-ar="لو كنت طالب ثانوي ما هو مجالك؟"
+                                    data-en="If you are a high school student, what is your field?">
 
-                                    لو كنت طالب ثانوي ما هو تخصصك؟
+                                    لو كنت طالب ثانوي ما هو مجالك؟
 
                                 </span>
 
                             </label>
 
 
-                            <input
-                                type="text"
+                            <select
                                 id="highSchoolSpecialization"
-                                class="input"
-                                placeholder="اكتب تخصصك في المرحلة الثانوية إن وجد"
-                                data-placeholder-ar="اكتب تخصصك في المرحلة الثانوية إن وجد"
-                                data-placeholder-en="Enter your high school specialization if applicable">
+                                class="select">
+
+                                <option
+                                    value=""
+                                    data-ar="اختر المجال (اختياري)"
+                                    data-en="Select a field (optional)">
+
+                                    اختر المجال (اختياري)
+
+                                </option>
+
+                                <option value="علمي أحياء" data-ar="علمي أحياء" data-en="Science - Biology">علمي أحياء</option>
+                                <option value="علمي هندسية" data-ar="علمي هندسية" data-en="Science - Engineering">علمي هندسية</option>
+                                <option value="علمي حاسوب" data-ar="علمي حاسوب" data-en="Science - Computer Science">علمي حاسوب</option>
+                                <option value="أدبي دراسات" data-ar="أدبي دراسات" data-en="Arts - Studies">أدبي دراسات</option>
+                                <option value="أدبي فنون" data-ar="أدبي فنون" data-en="Arts - Fine Arts">أدبي فنون</option>
+                                <option value="أدبي" data-ar="أدبي" data-en="Arts">أدبي</option>
+                                <option value="أخرى" data-ar="أخرى" data-en="Other">أخرى</option>
+
+                            </select>
 
                         </div>
 
