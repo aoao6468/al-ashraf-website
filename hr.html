@@ -30,7 +30,9 @@ main{max-width:1200px;margin:25px auto;padding:0 16px}.stats{display:grid;grid-t
 </main>
 <div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">التفاصيل</h2><button class="btn muted" onclick="closeModal()">إغلاق</button></div><div class="details" id="details"></div><div id="noteArea"><label for="note">ملاحظات داخلية (لا تظهر لمقدم الطلب)</label><textarea id="note" maxlength="4000" placeholder="ملاحظات فريق الموارد البشرية..."></textarea></div><div class="modalactions"><button class="btn green" id="saveNote">حفظ الملاحظة</button><button class="btn green" id="approve">قبول</button><button class="btn red" id="reject">رفض</button></div></div></div><div id="notice"></div>
 <script>
-const URL="https://hoivwjarrxxvieboujzy.supabase.co",KEY="sb_publishable_1uf_RSuk4F75Sbtt7nfc5Q_DmjTCWhO";const db=window.supabase.createClient(URL,KEY);
+const SUPABASE_URL="https://hoivwjarrxxvieboujzy.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_1uf_RSuk4F75Sbtt7nfc5Q_DmjTCWhO";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let apps=[],members=[],record=null,kind="application",af="all",mf="pending";
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const label=s=>({pending:"قيد المراجعة",approved:"مقبول",rejected:"مرفوض"}[s]||s||"—");
@@ -51,5 +53,16 @@ document.getElementById("saveNote").onclick=()=>updateApp();document.getElementB
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("appsView").hidden=b.dataset.tab!=="apps";document.getElementById("membersView").hidden=b.dataset.tab!=="members";document.getElementById("approvedView").hidden=b.dataset.tab!=="approved"});
 document.querySelectorAll("#appFilters button").forEach(b=>b.onclick=()=>{af=b.dataset.filter;document.querySelectorAll("#appFilters button").forEach(x=>x.classList.toggle("active",x===b));render()});
 document.querySelectorAll("#memberFilters button").forEach(b=>b.onclick=()=>{mf=b.dataset.filter;document.querySelectorAll("#memberFilters button").forEach(x=>x.classList.toggle("active",x===b));render()});
-(async()=>{if(await guard())await refreshAll()})();
+(async()=>{
+  try {
+    const allowed=await guard();
+    if(allowed) await refreshAll();
+  } catch(error) {
+    console.error("HR dashboard initialization failed:",error);
+    toast("تعذر تشغيل لوحة الموارد البشرية. حدّث الصفحة، وإذا استمرت المشكلة أرسل لقطة شاشة.");
+    document.getElementById("appsGrid").innerHTML='<div class="empty">تعذر تحميل البيانات. يرجى تحديث الصفحة.</div>';
+    document.getElementById("membersGrid").innerHTML='<div class="empty">تعذر تحميل البيانات.</div>';
+    document.getElementById("approvedGrid").innerHTML='<div class="empty">تعذر تحميل البيانات.</div>';
+  }
+})();
 </script></body></html>
