@@ -2976,6 +2976,18 @@ form.addEventListener(
             ========================================= */
 
             if (
+                profile.role === "hr" &&
+                profile.status === "approved"
+            ) {
+                localStorage.setItem("rememberEmail", emailValue);
+                showMessage("تم تسجيل الدخول بنجاح، جارٍ فتح لوحة الموارد البشرية...", "success");
+                setTimeout(function () {
+                    window.location.replace("hr.html");
+                }, 700);
+                return;
+            }
+
+            if (
                 profile.role === "admin" &&
                 profile.status === "approved"
             ) {
