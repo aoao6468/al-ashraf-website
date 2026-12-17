@@ -4373,8 +4373,7 @@
                         </h2>
 
                         <p>
-                            Manage your organization's website,
-                            images, projects and gallery from one place.
+                            Manage and publish your organization's photos and media from one place.
                         </p>
 
                     </div>
@@ -4537,24 +4536,7 @@
                                 </button>
 
 
-                                <button
-                                    class="quick-action"
-                                    onclick="showSection('projects')">
-
-                                    <i class="fa-solid fa-plus"></i>
-
-                                    <strong>
-                                        Add Project
-                                    </strong>
-
-                                    <span>
-                                        Create a new project
-                                    </span>
-
-                                </button>
-
-
-                                <button
+remove project quick action                                <button
                                     class="quick-action"
                                     onclick="showSection('gallery')">
 
@@ -6289,7 +6271,7 @@ async function updateAdminProfile() {
    MEDIA MANAGER LIMITED INTERFACE
 ========================================================= */
 function configureMediaManagerView() {
-    const allowedSections = new Set(["images", "gallery"]);
+    const allowedSections = new Set(["dashboard", "images", "gallery"]);
 
     document.querySelectorAll(".sidebar-nav a[onclick]").forEach((link) => {
         const match = link.getAttribute("onclick")?.match(/showSection\('([^']+)'/);
@@ -6313,15 +6295,22 @@ function configureMediaManagerView() {
         imagesLink.parentNode.insertBefore(label, imagesLink);
     }
 
-    ["dashboard", "projects", "members", "applications", "settings"].forEach((name) => {
+    ["projects", "members", "applications", "settings"].forEach((name) => {
         const section = document.getElementById(name + "-section");
         if (section) section.style.display = "none";
     });
 
+    // Keep the dashboard focused on media publishing; hide project creation.
+    document.querySelectorAll("button[onclick*=\"showSection('projects')\"]").forEach((action) => {
+        action.style.display = "none";
+    });
+
+    const dashboardLink = document.querySelector('.sidebar-nav a[href="#dashboard"]');
+
     const brandSubtitle = document.querySelector(".sidebar-brand-text span");
     if (brandSubtitle) brandSubtitle.textContent = "Media Management";
 
-    showSection("images", imagesLink || null);
+    showSection("dashboard", dashboardLink || null);
 }
 
 /* =========================================================
