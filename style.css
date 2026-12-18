@@ -5226,3 +5226,68 @@ html.force-mobile-device .about-image img{width:100%!important;height:auto!impor
 html.force-mobile-device .fields-grid,html.force-mobile-device .impact-grid,html.force-mobile-device .stats-grid,html.force-mobile-device .projects-grid,html.force-mobile-device .gallery-grid,html.force-mobile-device #publicGallery,html.force-mobile-device .partners-grid,html.force-mobile-device .contact-grid,html.force-mobile-device .footer-grid{grid-template-columns:minmax(0,1fr)!important}
 html.force-mobile-device img,html.force-mobile-device video,html.force-mobile-device iframe{max-width:100%!important}
 @media screen and (max-width:800px){.navbar #menuToggle,.navbar .menu-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;min-width:42px!important;height:42px!important;flex:0 0 42px!important;opacity:1!important;visibility:visible!important;background:#16845b!important;color:#fff!important;border:0!important;border-radius:10px!important;position:relative!important;z-index:1700!important}}
+
+
+/* =========================================================
+   ABOUT PHOTO + FOUNDING YEAR BADGE — MOBILE LAYOUT FIX
+   Keep the photo full-width and the 2005 badge compact in
+   one corner instead of stretching across the image.
+========================================================= */
+@media (max-width: 800px) {
+    .about-image {
+        position: relative !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        border-radius: 24px !important;
+    }
+
+    .about-image img {
+        display: block !important;
+        width: 100% !important;
+        height: clamp(250px, 62vw, 390px) !important;
+        max-height: none !important;
+        object-fit: cover !important;
+        border-radius: 24px !important;
+    }
+
+    .about-image .about-badge {
+        position: absolute !important;
+        right: 14px !important;
+        left: auto !important;
+        bottom: 14px !important;
+        z-index: 3 !important;
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        width: max-content !important;
+        max-width: calc(100% - 28px) !important;
+        min-width: 0 !important;
+        padding: 12px 17px !important;
+        box-sizing: border-box !important;
+        border-radius: 14px !important;
+        text-align: right !important;
+        white-space: normal !important;
+    }
+
+    .about-image .about-badge strong {
+        font-size: clamp(25px, 7vw, 34px) !important;
+        line-height: 1 !important;
+    }
+
+    .about-image .about-badge span {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .about-image .about-badge {
+        right: 10px !important;
+        bottom: 10px !important;
+        max-width: calc(100% - 20px) !important;
+        padding: 10px 13px !important;
+    }
+}
