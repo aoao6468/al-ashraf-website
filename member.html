@@ -1996,6 +1996,23 @@
     .profile-content { padding: 12px !important; }
 }
 
+
+/* Official digital membership card */
+.membership-card-section{margin-top:24px;padding:20px;border:1px solid var(--border);border-radius:18px;background:#f8fbf9}
+.membership-section-title{font-size:16px;color:var(--green-deep);font-weight:800;text-align:center}
+.membership-section-note{text-align:center;font-size:10px;color:var(--muted);margin:7px 0 16px}
+.membership-card{width:100%;max-width:690px;margin:0 auto;background:linear-gradient(135deg,#fff 0%,#f1faf5 100%);border:1px solid #c9dfd2;border-radius:18px;overflow:hidden;box-shadow:0 14px 35px rgba(8,61,42,.12);color:#173b2c}
+.membership-card-head{display:flex;align-items:center;gap:12px;padding:15px 18px;background:linear-gradient(110deg,#073d2a,#16845b);color:#fff}
+.membership-logo{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;flex-shrink:0}
+.membership-org{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.membership-org strong{font-size:14px}.membership-org span{font:700 8px Inter,sans-serif;direction:ltr;text-align:right;opacity:.85}.membership-org small{font-size:9px;opacity:.8}
+.membership-status{font-size:10px;font-weight:800;padding:7px 10px;border-radius:20px;background:#d7f8e5;color:#075b35;white-space:nowrap}.membership-status.pending{background:#fff1c9;color:#805400}.membership-status.rejected{background:#ffe0e0;color:#9c1c1c}
+.membership-card-body{display:grid;grid-template-columns:100px minmax(0,1fr) 126px;gap:15px;align-items:center;padding:20px 18px}
+.membership-photo-wrap{width:96px;height:112px;border:3px solid #d7e9de;border-radius:12px;overflow:hidden;background:#eaf7f1}.membership-photo{width:100%;height:100%;object-fit:cover}
+.membership-details{display:grid;gap:10px;min-width:0}.membership-field{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #e1eee6;padding-bottom:6px}.membership-field span{font-size:9px;color:#718078}.membership-field strong{font-size:12px;color:#173b2c;overflow-wrap:anywhere}
+.membership-qr-area{display:flex;flex-direction:column;align-items:center;gap:6px}.membership-qr{width:116px;height:116px;padding:5px;background:#fff;border:1px solid #dce9e0;border-radius:9px;display:flex;align-items:center;justify-content:center}.membership-qr img,.membership-qr canvas{max-width:100%;height:auto!important}.membership-qr-area small{font-size:8px;color:#66766d;text-align:center}
+.membership-card-foot{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;background:#e8f4ed;color:#567164;font-size:8px}.membership-actions{display:flex;justify-content:center;margin-top:13px}.membership-hidden-id{display:none}
+@media(max-width:560px){.membership-card-body{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px 10px}.membership-photo-wrap{width:72px;height:88px}.membership-qr-area{grid-column:1/-1;flex-direction:row;justify-content:center}.membership-qr{width:100px;height:100px}.membership-card-head{padding:12px 10px;gap:8px}.membership-logo{width:43px;height:43px}.membership-org strong{font-size:11px}.membership-status{font-size:8px;padding:6px 7px}}
+
 </style>
 
 </head>
@@ -2542,15 +2559,30 @@
 
                     </div>
 
-                    <div class="member-qr-panel" style="margin-top:20px;padding:20px;border:1px solid #e5eee8;border-radius:16px;text-align:center;background:#f8fbf9;">
-                        <h3 style="font-size:15px;margin-bottom:6px;color:#0b5d3b;">بطاقة العضوية الرقمية</h3>
-                        <p style="font-size:12px;color:#718078;margin-bottom:14px;">رمز QR خاص بعضويتك المعتمدة لدى المنظمة</p>
-                        <div id="memberQrCode" style="display:inline-flex;justify-content:center;align-items:center;padding:12px;background:#fff;border-radius:12px;min-width:170px;min-height:170px;"></div>
-                        <div style="margin-top:10px;font-size:12px;color:#53615a;">رقم العضوية: <strong id="memberQrId" dir="ltr"></strong></div>
-                        <button type="button" class="btn btn-secondary" id="downloadMemberQr" style="margin-top:12px;">
-                            <i class="fa-solid fa-download"></i> تحميل رمز العضوية
-                        </button>
-                    </div>
+                    <section class="membership-card-section">
+                        <h3 class="membership-section-title">بطاقة العضوية الرسمية</h3>
+                        <p class="membership-section-note">تُحدّث البطاقة ورمز QR تلقائياً بعد حفظ أي تعديل على بياناتك.</p>
+                        <article id="membershipCard" class="membership-card" aria-label="بطاقة عضوية منظمة الأشراف للتنمية">
+                            <div class="membership-card-head">
+                                <img src="images/logo.png" alt="شعار منظمة الأشراف" class="membership-logo">
+                                <div class="membership-org"><strong>منظمة الأشراف للتنمية</strong><span>AL-ASHRAF DEVELOPMENT ORGANIZATION</span><small>بطاقة عضوية رسمية</small></div>
+                                <span id="cardStatus" class="membership-status">—</span>
+                            </div>
+                            <div class="membership-card-body">
+                                <div class="membership-photo-wrap"><img id="cardAvatar" src="images/logo.png" alt="الصورة الشخصية للعضو" class="membership-photo"></div>
+                                <div class="membership-details">
+                                    <div class="membership-field"><span>اسم العضو</span><strong id="cardName">—</strong></div>
+                                    <div class="membership-field"><span>المنصب</span><strong id="cardPosition">—</strong></div>
+                                    <div class="membership-field"><span>رقم الهاتف</span><strong id="cardPhone" dir="ltr">—</strong></div>
+                                    <div class="membership-field"><span>رقم العضوية</span><strong id="cardMemberId" dir="ltr">—</strong></div>
+                                </div>
+                                <div class="membership-qr-area"><div id="memberQrCode" class="membership-qr"></div><small>امسح للتحقق من بيانات العضوية</small></div>
+                            </div>
+                            <div class="membership-card-foot"><span>هذه البطاقة مرتبطة بملف العضو الإلكتروني</span><span>AL-ASHRAF</span></div>
+                        </article>
+                        <div class="membership-actions"><button type="button" class="btn btn-secondary" id="downloadMemberQr"><i class="fa-solid fa-download"></i> تحميل بطاقة العضوية PNG</button></div>
+                        <div id="memberQrId" class="membership-hidden-id" aria-hidden="true"></div>
+                    </section>
 
                 </div>
 
@@ -3299,50 +3331,8 @@ function populateProfile(
 
 
     const memberCode = profile.id ? String(profile.id).toUpperCase() : "";
-
-    document.getElementById("memberId").textContent =
-        memberCode ? memberCode.substring(0, 8) : "-";
-
-    const qrContainer = document.getElementById("memberQrCode");
-    const qrIdLabel = document.getElementById("memberQrId");
-    const downloadQrButton = document.getElementById("downloadMemberQr");
-
-    if (qrContainer && qrIdLabel && profile.status === "approved" && memberCode) {
-        qrContainer.innerHTML = "";
-        qrIdLabel.textContent = memberCode.substring(0, 8);
-
-        if (window.QRCode) {
-            new QRCode(qrContainer, {
-                text: "AL-ASHRAF-MEMBER:" + memberCode,
-                width: 170,
-                height: 170,
-                colorDark: "#063c28",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
-            });
-        } else {
-            qrContainer.textContent = "تعذر تحميل مولّد رمز QR";
-        }
-
-        if (downloadQrButton) {
-            downloadQrButton.onclick = function () {
-                const qrImage = qrContainer.querySelector("img");
-                const qrCanvas = qrContainer.querySelector("canvas");
-                const imageUrl = qrImage ? qrImage.src : (qrCanvas ? qrCanvas.toDataURL("image/png") : null);
-                if (!imageUrl) return;
-                const link = document.createElement("a");
-                link.href = imageUrl;
-                link.download = "al-ashraf-member-" + memberCode.substring(0, 8) + ".png";
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-            };
-        }
-    } else if (qrContainer) {
-        qrContainer.innerHTML = "<span style='color:#718078;font-size:12px;'>سيظهر رمز العضوية بعد اعتماد حسابك.</span>";
-        if (qrIdLabel) qrIdLabel.textContent = "قيد الاعتماد";
-        if (downloadQrButton) downloadQrButton.disabled = true;
-    }
+    document.getElementById("memberId").textContent = memberCode ? memberCode.substring(0, 8) : "-";
+    renderMembershipCard(profile);
 
 
     document.getElementById(
@@ -3356,6 +3346,74 @@ function populateProfile(
     setAvatar(
         profile.avatar_url
     );
+
+}
+
+/* =========================================================
+   DYNAMIC DIGITAL MEMBERSHIP CARD
+========================================================= */
+
+function renderMembershipCard(profile) {
+    const memberCode = profile.id ? String(profile.id).toUpperCase() : "";
+    const statusLabel = profile.status === "approved" ? "عضو معتمد" : profile.status === "rejected" ? "غير معتمد" : "قيد المراجعة";
+    const card = document.getElementById("membershipCard");
+    const qrContainer = document.getElementById("memberQrCode");
+    if (!card || !qrContainer) return;
+
+    document.getElementById("cardName").textContent = profile.full_name_ar || "—";
+    document.getElementById("cardPosition").textContent = profile.position || "غير محدد";
+    document.getElementById("cardPhone").textContent = profile.phone || "غير مسجل";
+    document.getElementById("cardMemberId").textContent = memberCode ? memberCode.substring(0, 8) : "—";
+    document.getElementById("memberQrId").textContent = memberCode;
+    const status = document.getElementById("cardStatus");
+    status.textContent = statusLabel;
+    status.className = "membership-status" + (profile.status === "pending" ? " pending" : profile.status === "rejected" ? " rejected" : "");
+    const photo = document.getElementById("cardAvatar");
+    photo.src = profile.avatar_url || "images/logo.png";
+    photo.onerror = function () { this.onerror = null; this.src = "images/logo.png"; };
+
+    qrContainer.innerHTML = "";
+    if (window.QRCode && memberCode) {
+        const payload = JSON.stringify({
+            organization: "Al-Ashraf Development Organization",
+            member_id: memberCode,
+            name: profile.full_name_ar || "",
+            position: profile.position || "",
+            phone: profile.phone || "",
+            status: statusLabel,
+            photo: profile.avatar_url || "",
+            updated_at: profile.updated_at || new Date().toISOString()
+        });
+        new QRCode(qrContainer, {
+            text: payload,
+            width: 106,
+            height: 106,
+            colorDark: "#063c28",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        qrContainer.textContent = "تعذر إنشاء رمز QR. تحقق من الاتصال ثم أعد تحميل الصفحة.";
+    }
+
+    const downloadButton = document.getElementById("downloadMemberQr");
+    if (downloadButton) {
+        downloadButton.disabled = !window.QRCode || !memberCode;
+        downloadButton.onclick = async function () {
+            if (!window.html2canvas) { window.print(); return; }
+            try {
+                const canvas = await html2canvas(card, { scale: 3, backgroundColor: "#ffffff", useCORS: true, allowTaint: false });
+                const link = document.createElement("a");
+                link.download = "al-ashraf-membership-" + memberCode.substring(0, 8) + ".png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            } catch (error) {
+                console.error("Membership card export failed:", error);
+                window.print();
+            }
+        };
+    }
+}
 
 }
 
@@ -5252,6 +5310,7 @@ async function deleteCertificate(
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 </body>
 
