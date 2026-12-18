@@ -2351,6 +2351,17 @@
                     </div>
 
 
+                    <!-- Member Position -->
+                    <div class="form-group">
+                        <label>المنصب</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-user-tie"></i>
+                            <input type="text" id="position" maxlength="120"
+                                   placeholder="مثال: عضو / متطوع / مسؤول...">
+                        </div>
+                    </div>
+
+
                     <!-- Education -->
 
                     <div class="form-group">
@@ -2529,6 +2540,16 @@
                         </div>
 
 
+                    </div>
+
+                    <div class="member-qr-panel" style="margin-top:20px;padding:20px;border:1px solid #e5eee8;border-radius:16px;text-align:center;background:#f8fbf9;">
+                        <h3 style="font-size:15px;margin-bottom:6px;color:#0b5d3b;">بطاقة العضوية الرقمية</h3>
+                        <p style="font-size:12px;color:#718078;margin-bottom:14px;">رمز QR خاص بعضويتك المعتمدة لدى المنظمة</p>
+                        <div id="memberQrCode" style="display:inline-flex;justify-content:center;align-items:center;padding:12px;background:#fff;border-radius:12px;min-width:170px;min-height:170px;"></div>
+                        <div style="margin-top:10px;font-size:12px;color:#53615a;">رقم العضوية: <strong id="memberQrId" dir="ltr"></strong></div>
+                        <button type="button" class="btn btn-secondary" id="downloadMemberQr" style="margin-top:12px;">
+                            <i class="fa-solid fa-download"></i> تحميل رمز العضوية
+                        </button>
                     </div>
 
                 </div>
@@ -3116,6 +3137,7 @@ async function loadProfile() {
                     full_name_en,
                     age,
                     education,
+                    position,
                     address,
                     phone,
                     avatar_url,
@@ -3232,6 +3254,12 @@ function populateProfile(
 
 
     document.getElementById(
+        "position"
+    ).value =
+        profile.position || "";
+
+
+    document.getElementById(
         "address"
     ).value =
         profile.address || "";
@@ -3270,17 +3298,51 @@ function populateProfile(
         fullNameEn;
 
 
-    document.getElementById(
-        "memberId"
-    ).textContent =
-        profile.id
-            ? String(
-                profile.id
-            ).substring(
-                0,
-                8
-            ).toUpperCase()
-            : "-";
+    const memberCode = profile.id ? String(profile.id).toUpperCase() : "";
+
+    document.getElementById("memberId").textContent =
+        memberCode ? memberCode.substring(0, 8) : "-";
+
+    const qrContainer = document.getElementById("memberQrCode");
+    const qrIdLabel = document.getElementById("memberQrId");
+    const downloadQrButton = document.getElementById("downloadMemberQr");
+
+    if (qrContainer && qrIdLabel && profile.status === "approved" && memberCode) {
+        qrContainer.innerHTML = "";
+        qrIdLabel.textContent = memberCode.substring(0, 8);
+
+        if (window.QRCode) {
+            new QRCode(qrContainer, {
+                text: "AL-ASHRAF-MEMBER:" + memberCode,
+                width: 170,
+                height: 170,
+                colorDark: "#063c28",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        } else {
+            qrContainer.textContent = "تعذر تحميل مولّد رمز QR";
+        }
+
+        if (downloadQrButton) {
+            downloadQrButton.onclick = function () {
+                const qrImage = qrContainer.querySelector("img");
+                const qrCanvas = qrContainer.querySelector("canvas");
+                const imageUrl = qrImage ? qrImage.src : (qrCanvas ? qrCanvas.toDataURL("image/png") : null);
+                if (!imageUrl) return;
+                const link = document.createElement("a");
+                link.href = imageUrl;
+                link.download = "al-ashraf-member-" + memberCode.substring(0, 8) + ".png";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            };
+        }
+    } else if (qrContainer) {
+        qrContainer.innerHTML = "<span style='color:#718078;font-size:12px;'>سيظهر رمز العضوية بعد اعتماد حسابك.</span>";
+        if (qrIdLabel) qrIdLabel.textContent = "قيد الاعتماد";
+        if (downloadQrButton) downloadQrButton.disabled = true;
+    }
 
 
     document.getElementById(
@@ -3638,6 +3700,12 @@ document
                 ).value.trim();
 
 
+            const position =
+                document.getElementById(
+                    "position"
+                ).value.trim();
+
+
             const address =
                 document.getElementById(
                     "address"
@@ -3746,6 +3814,10 @@ document
 
                             education:
                                 education ||
+                                null,
+
+                            position:
+                                position ||
                                 null,
 
                             address:
@@ -5179,6 +5251,7 @@ async function deleteCertificate(
 
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 </body>
 
