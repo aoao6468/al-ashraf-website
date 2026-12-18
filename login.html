@@ -2269,6 +2269,21 @@
                 </div>
 
 
+                <!-- Member Position -->
+
+                <div class="group">
+
+                    <label for="position">المنصب</label>
+
+                    <div class="input">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <input id="position" type="text" maxlength="120"
+                               placeholder="مثال: عضو / متطوع / مسؤول..." required>
+                    </div>
+
+                </div>
+
+
                 <!-- Age -->
 
                 <div class="group">
@@ -3300,6 +3315,13 @@ registerForm.addEventListener(
             );
 
 
+        const position =
+            document
+                .getElementById("position")
+                .value
+                .trim();
+
+
         const education =
             document
                 .getElementById("education")
@@ -3348,6 +3370,7 @@ registerForm.addEventListener(
             !fullNameAr ||
             !fullNameEn ||
             !age ||
+            !position ||
             !education ||
             !address ||
             !phone ||
@@ -3441,6 +3464,9 @@ registerForm.addEventListener(
 
                                 age:
                                     age,
+
+                                position:
+                                    position,
 
                                 education:
                                     education,
