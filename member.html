@@ -3392,13 +3392,13 @@ function renderMembershipCard(profile) {
             phone: profile.phone || "",
             status: statusLabel
         });
+        // Use the library defaults for error correction to avoid version-specific API issues.
         new window.QRCode(qrContainer, {
             text: payload,
             width: 140,
             height: 140,
             colorDark: "#063c28",
-            colorLight: "#ffffff",
-            correctLevel: window.QRCode.CorrectLevel.M
+            colorLight: "#ffffff"
         });
     } else {
         qrContainer.textContent = "تعذر إنشاء رمز QR. تحقق من الاتصال ثم أعد تحميل الصفحة.";
