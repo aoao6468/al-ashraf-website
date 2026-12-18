@@ -3360,45 +3360,6 @@ function populateProfile(
    DYNAMIC DIGITAL MEMBERSHIP CARD
 ========================================================= */
 
-let qrLibraryPromise = null;
-let cardExportLibraryPromise = null;
-
-function loadLibrary(urls, globalName) {
-    return new Promise((resolve, reject) => {
-        const tryNext = (index) => {
-            if (window[globalName]) return resolve(window[globalName]);
-            if (index >= urls.length) return reject(new Error(globalName + " library unavailable"));
-            const script = document.createElement("script");
-            script.src = urls[index];
-            script.async = true;
-            script.onload = () => window[globalName] ? resolve(window[globalName]) : tryNext(index + 1);
-            script.onerror = () => { script.remove(); tryNext(index + 1); };
-            document.head.appendChild(script);
-        };
-        tryNext(0);
-    });
-}
-
-function ensureQrLibrary() {
-    if (window.QRCode) return Promise.resolve(window.QRCode);
-    if (!qrLibraryPromise) qrLibraryPromise = loadLibrary([
-        "https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
-        "https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js"
-    ], "QRCode");
-    return qrLibraryPromise;
-}
-
-function ensureCardExportLibrary() {
-    if (window.html2canvas) return Promise.resolve(window.html2canvas);
-    if (!cardExportLibraryPromise) cardExportLibraryPromise = loadLibrary([
-        "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-        "https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"
-    ], "html2canvas");
-    return cardExportLibraryPromise;
-}
-
 function renderMembershipCard(profile) {
     const memberCode = profile.id ? String(profile.id).toUpperCase() : "";
     const statusLabel = profile.status === "approved" ? "عضو معتمد" : profile.status === "rejected" ? "غير معتمد" : "قيد المراجعة";
@@ -3417,34 +3378,43 @@ function renderMembershipCard(profile) {
     status.className = "membership-status" + (profile.status === "pending" ? " pending" : profile.status === "rejected" ? " rejected" : "");
 
     const photo = document.getElementById("cardAvatar");
-    photo.crossOrigin = "anonymous";
     photo.src = profile.avatar_url || "images/logo.png";
     photo.onerror = function () { this.onerror = null; this.src = "images/logo.png"; };
 
-    qrContainer.innerHTML = '<span>جارٍ إنشاء رمز QR…</span>';
-    const payload = JSON.stringify({
-        org: "AL-ASHRAF",
-        id: memberCode,
-        name: profile.full_name_ar || "",
-        position: profile.position || "",
-        phone: profile.phone || "",
-        status: statusLabel
-    });
-
-    ensureQrLibrary().then((QRCodeLibrary) => {
-        qrContainer.innerHTML = "";
-        new QRCodeLibrary(qrContainer, {
-            text: payload,
-            width: 160,
-            height: 160,
-            colorDark: "#063c28",
-            colorLight: "#ffffff"
+    // QR generator is bundled in this project; no CDN or external network is required.
+    qrContainer.innerHTML = "";
+    try {
+        const payload = JSON.stringify({
+            org: "AL-ASHRAF",
+            id: memberCode,
+            name: profile.full_name_ar || "",
+            position: profile.position || "",
+            phone: profile.phone || "",
+            status: statusLabel
         });
-        if (!qrContainer.querySelector("canvas, img")) throw new Error("QR image was not generated");
-    }).catch((error) => {
-        console.error("QR generation failed:", error);
-        qrContainer.textContent = "تعذر تحميل مولّد QR. تحقق من الاتصال ثم أعد تحميل الصفحة.";
-    });
+        if (!window.QRCode) throw new Error("Local QR library is missing");
+        const svgMarkup = new window.QRCode({
+            content: payload,
+            width: 180,
+            height: 180,
+            padding: 3,
+            color: "#063c28",
+            background: "#ffffff",
+            ecl: "M",
+            join: true
+        }).svg();
+        qrContainer.innerHTML = svgMarkup;
+        const svg = qrContainer.querySelector("svg");
+        if (!svg) throw new Error("QR SVG was not created");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "رمز QR لبيانات العضوية");
+        svg.style.width = "160px";
+        svg.style.height = "160px";
+        svg.style.display = "block";
+    } catch (error) {
+        console.error("Local QR generation failed:", error);
+        qrContainer.textContent = "تعذر إنشاء رمز QR محلياً.";
+    }
 
     const downloadButton = document.getElementById("downloadMemberQr");
     if (downloadButton) {
@@ -3454,21 +3424,15 @@ function renderMembershipCard(profile) {
             downloadButton.disabled = true;
             downloadButton.textContent = "جارٍ تجهيز البطاقة…";
             try {
-                await ensureQrLibrary();
-                await ensureCardExportLibrary();
-                const qrImage = qrContainer.querySelector("img");
-                if (qrImage && !qrImage.complete) {
-                    await new Promise((resolve) => {
-                        qrImage.onload = resolve;
-                        qrImage.onerror = resolve;
-                        setTimeout(resolve, 8000);
-                    });
-                }
-                if (photo && !photo.complete) {
-                    await new Promise((resolve) => {
-                        photo.onload = resolve;
-                        photo.onerror = resolve;
-                        setTimeout(resolve, 8000);
+                const svg = qrContainer.querySelector("svg");
+                if (!svg) throw new Error("QR code is not available");
+                if (!window.html2canvas) {
+                    const exportScript = document.createElement("script");
+                    exportScript.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+                    await new Promise((resolve, reject) => {
+                        exportScript.onload = resolve;
+                        exportScript.onerror = reject;
+                        document.head.appendChild(exportScript);
                     });
                 }
                 const canvas = await window.html2canvas(card, {
@@ -3480,19 +3444,20 @@ function renderMembershipCard(profile) {
                     logging: false
                 });
                 const blob = await new Promise((resolve, reject) => {
-                    canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG export failed")), "image/png");
+                    canvas.toBlob(value => value ? resolve(value) : reject(new Error("PNG export failed")), "image/png");
                 });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
-                link.download = "al-ashraf-membership-" + memberCode.substring(0, 8) + ".png";
                 link.href = url;
+                link.download = "al-ashraf-membership-" + memberCode.substring(0, 8) + ".png";
                 document.body.appendChild(link);
                 link.click();
                 link.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
             } catch (error) {
                 console.error("Membership card export failed:", error);
-                alert("تعذر تنزيل البطاقة كصورة. تأكد من تحميل الصورة الشخصية والاتصال بالإنترنت ثم أعد المحاولة.");
+                alert("تعذر تنزيل البطاقة كصورة. يمكنك استخدام طباعة الصفحة ثم اختيار حفظ بصيغة PDF.");
+                window.print();
             } finally {
                 downloadButton.disabled = false;
                 downloadButton.innerHTML = originalText;
