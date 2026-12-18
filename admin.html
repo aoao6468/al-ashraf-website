@@ -6368,6 +6368,7 @@ document.addEventListener(
             setupDragAndDrop();
         } else {
             await loadApplicationReception();
+            setInterval(loadApplicationReception, 5000);
             await loadImages();
             await loadMembers();
             renderProjects();
