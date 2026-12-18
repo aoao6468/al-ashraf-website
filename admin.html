@@ -8724,6 +8724,23 @@ function updateMemberStats() {
    UPDATE MEMBER STATUS
 ========================================================= */
 
+async function sendApprovalEmail(recordType, recordId) {
+    const { data, error } = await supabaseClient.functions.invoke(
+        "send-approval-email",
+        { body: { record_type: recordType, record_id: recordId } }
+    );
+
+    if (error || data?.error) {
+        console.error("Approval email notification issue:", error || data);
+        showToast("تم الاعتماد، لكن تعذر إرسال البريد. يمكن إعادة المحاولة لاحقاً.");
+        return false;
+    }
+
+    if (data?.sent) showToast("تم الاعتماد وإرسال رسالة البريد الإلكتروني.");
+    else if (data?.already_sent) showToast("تم اعتماد الطلب، وقد سبق إرسال رسالة البريد.");
+    return true;
+}
+
 async function updateMemberStatus(
     profileId,
     newStatus
@@ -8811,6 +8828,11 @@ async function updateMemberStatus(
             );
 
             return;
+        }
+
+
+        if (newStatus === "approved") {
+            await sendApprovalEmail("membership", profileId);
         }
 
 
@@ -13057,6 +13079,11 @@ async function updateVolunteerApplicationStatus(
 
             throw error;
 
+        }
+
+
+        if (newStatus === "approved") {
+            await sendApprovalEmail("application", applicationId);
         }
 
 
