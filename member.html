@@ -3443,17 +3443,12 @@ function renderMembershipCard(profile) {
     // QR generator is bundled in this project; no CDN or external network is required.
     qrContainer.innerHTML = "";
     try {
-        const payload = JSON.stringify({
-            org: "AL-ASHRAF",
-            id: memberCode,
-            name: profile.full_name_ar || "",
-            position: profile.position || "",
-            phone: profile.phone || "",
-            status: statusLabel
-        });
+        // QR stores only a stable verification URL; the page fetches current data on every scan.
+        const payload = new URL("/verify.html", window.location.origin);
+        payload.searchParams.set("id", profile.id);
         if (!window.QRCode) throw new Error("Local QR library is missing");
         const svgMarkup = new window.QRCode({
-            content: payload,
+            content: payload.toString(),
             width: 240,
             height: 240,
             padding: 18,
