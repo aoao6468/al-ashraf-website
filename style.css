@@ -5291,3 +5291,84 @@ html.force-mobile-device img,html.force-mobile-device video,html.force-mobile-de
         padding: 10px 13px !important;
     }
 }
+
+
+/* RESTORE ABOUT IMAGE CONTAINER AND FOUNDING BADGE ON PHONES */
+@media (max-width: 800px) {
+    .about-image {
+        display: block !important;
+        position: relative !important;
+        width: 100% !important;
+        height: clamp(260px, 68vw, 390px) !important;
+        min-height: 260px !important;
+        overflow: hidden !important;
+        border-radius: 24px !important;
+        isolation: isolate !important;
+        background: #e8f0ec !important;
+    }
+
+    .about-image .about-single-image,
+    .about-image #aboutImages {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        border-radius: 24px !important;
+        z-index: 1 !important;
+    }
+
+    .about-image .about-single-image img,
+    .about-image #aboutImages img,
+    .about-image > img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        object-fit: cover !important;
+        object-position: center !important;
+        border-radius: 24px !important;
+    }
+
+    .about-image .about-badge {
+        display: flex !important;
+        position: absolute !important;
+        right: 14px !important;
+        left: auto !important;
+        bottom: 14px !important;
+        top: auto !important;
+        z-index: 10 !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        max-width: calc(100% - 28px) !important;
+        padding: 12px 17px !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        background: #fff !important;
+        border: 1px solid rgba(20,91,66,.12) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,.18) !important;
+        text-align: right !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .about-image .about-badge strong {
+        display: block !important;
+        color: #16845b !important;
+        font-size: 32px !important;
+        line-height: 1 !important;
+    }
+
+    .about-image .about-badge span {
+        display: block !important;
+        color: #555 !important;
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+    }
+}
