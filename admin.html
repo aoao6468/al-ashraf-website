@@ -1589,6 +1589,19 @@
         }
 
 
+        .admin-confirm-overlay{display:none;position:fixed;inset:0;z-index:10050;background:rgba(8,28,19,.66);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px}
+        .admin-confirm-overlay.show{display:flex}
+        .admin-confirm-box{width:min(430px,100%);background:var(--white);border:1px solid var(--border);border-top:5px solid var(--green);border-radius:18px;padding:25px 22px;box-shadow:0 24px 70px rgba(0,0,0,.24);text-align:center;animation:adminConfirmIn .18s ease-out}
+        .admin-confirm-icon{width:62px;height:62px;border-radius:18px;background:rgba(20,105,69,.1);color:var(--green);display:grid;place-items:center;font-size:25px;margin:0 auto 13px}
+        .admin-confirm-box h2{font-size:19px;color:var(--green-deep);margin:0 0 9px}
+        .admin-confirm-box p{font-size:13px;line-height:1.9;color:var(--text);margin:0}
+        .admin-confirm-name{display:block;margin-top:7px;font-weight:800;color:var(--green-deep);overflow-wrap:anywhere}
+        .admin-confirm-actions{display:flex;gap:10px;margin-top:22px}
+        .admin-confirm-actions button{flex:1;min-height:43px;border:0;border-radius:10px;font:inherit;font-weight:800;cursor:pointer}
+        .admin-confirm-cancel{background:#eef2ef;color:#44534a}.admin-confirm-yes{background:var(--green-deep);color:#fff}.admin-confirm-yes:disabled{opacity:.6;cursor:wait}
+        @keyframes adminConfirmIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @media(max-width:480px){.admin-confirm-box{padding:22px 17px}.admin-confirm-actions{flex-direction:column-reverse}}
+
         /* =========================================
            TOAST
         ========================================= */
@@ -5926,6 +5939,9 @@ remove project quick action                                <button
 
 
 
+<!-- Branded approval confirmation -->
+<div class="admin-confirm-overlay" id="adminApprovalConfirm" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle"><div class="admin-confirm-box"><div class="admin-confirm-icon"><i class="fa-solid fa-circle-check"></i></div><h2 id="adminConfirmTitle">تأكيد القبول</h2><p id="adminConfirmMessage">هل أنت متأكد من اعتماد هذا الطلب؟</p><span class="admin-confirm-name" id="adminConfirmName"></span><div class="admin-confirm-actions"><button type="button" class="admin-confirm-cancel" id="adminConfirmCancel">تراجع</button><button type="button" class="admin-confirm-yes" id="adminConfirmAccept"><i class="fa-solid fa-check"></i> نعم، تأكيد القبول</button></div></div></div>
+
 <!-- =========================================
      TOAST
 ========================================= -->
@@ -8720,6 +8736,29 @@ function updateMemberStats() {
 }
 
 
+function confirmAdminApproval(kind, recordId) {
+    const isArabic = document.documentElement.lang === "ar" || document.documentElement.dir === "rtl";
+    const overlay = document.getElementById("adminApprovalConfirm");
+    const title = document.getElementById("adminConfirmTitle");
+    const message = document.getElementById("adminConfirmMessage");
+    const nameNode = document.getElementById("adminConfirmName");
+    const cancel = document.getElementById("adminConfirmCancel");
+    const accept = document.getElementById("adminConfirmAccept");
+    const isMember = kind === "membership";
+    const source = isMember ? (members || []) : (volunteerApplications || []);
+    const person = source.find(x => String(x.id) === String(recordId));
+    nameNode.textContent = person ? (person.full_name || person.full_name_ar || person.name || "") : "";
+    title.textContent = isArabic ? (isMember ? "تأكيد اعتماد العضوية" : "تأكيد قبول الطلب") : (isMember ? "Confirm membership approval" : "Confirm application approval");
+    message.textContent = isArabic ? (isMember ? "هل أنت متأكد من اعتماد هذه العضوية؟ سيتم تحديث الحالة وإرسال إشعار إلى البريد الإلكتروني المسجل." : "هل أنت متأكد من قبول هذا الطلب؟ سيتم تحديث الحالة وإرسال إشعار إلى البريد الإلكتروني المسجل.") : (isMember ? "Approve this membership? The status will be updated and an email notification will be sent to the registered address." : "Approve this application? The status will be updated and an email notification will be sent to the registered address.");
+    overlay.classList.add("show"); document.body.style.overflow = "hidden";
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => { if (settled) return; settled = true; overlay.classList.remove("show"); document.body.style.overflow = ""; cancel.removeEventListener("click", onCancel); accept.removeEventListener("click", onAccept); overlay.removeEventListener("click", onBackdrop); document.removeEventListener("keydown", onKey); resolve(value); };
+      const onCancel = () => finish(false); const onAccept = () => finish(true); const onBackdrop = e => { if (e.target === overlay) finish(false); }; const onKey = e => { if (e.key === "Escape") finish(false); };
+      cancel.addEventListener("click", onCancel); accept.addEventListener("click", onAccept); overlay.addEventListener("click", onBackdrop); document.addEventListener("keydown", onKey);
+    });
+}
+
 /* =========================================================
    UPDATE MEMBER STATUS
 ========================================================= */
@@ -8760,28 +8799,11 @@ async function updateMemberStatus(
     }
 
 
-    const confirmation =
-        newStatus ===
-        "approved"
-
-            ?
-
-        "Are you sure you want to approve this member?"
-
-            :
-
-        "Are you sure you want to reject this member?";
-
-
-    if (
-        !window.confirm(
-            confirmation
-        )
-    ) {
-
+    if (newStatus === "approved") {
+        if (!(await confirmAdminApproval("membership", profileId))) return;
+    } else if (!window.confirm("Are you sure you want to reject this member?")) {
         return;
     }
-
 
     try {
 
@@ -13029,28 +13051,12 @@ async function updateVolunteerApplicationStatus(
         document.documentElement.dir === "rtl";
 
 
-    const confirmation =
-        newStatus === "approved"
-
-            ? (
-                isArabic
-                    ? "هل أنت متأكد من قبول هذا الطلب؟"
-                    : "Are you sure you want to approve this application?"
-            )
-
-            : (
-                isArabic
-                    ? "هل أنت متأكد من رفض هذا الطلب؟"
-                    : "Are you sure you want to reject this application?"
-            );
-
-
-    if (!confirm(confirmation)) {
-
-        return;
-
+    if (newStatus === "approved") {
+        if (!(await confirmAdminApproval("application", applicationId))) return;
+    } else {
+        const rejectionText = isArabic ? "هل أنت متأكد من رفض هذا الطلب؟" : "Are you sure you want to reject this application?";
+        if (!confirm(rejectionText)) return;
     }
-
 
     try {
 
