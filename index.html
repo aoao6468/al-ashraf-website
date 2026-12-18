@@ -1173,6 +1173,18 @@ html.force-mobile-device img, html.force-mobile-device video, html.force-mobile-
  header.navbar #menuToggle i{display:inline-block!important}
 }
 
+
+/* Homepage hero quick actions */
+.hero-quick-actions { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:14px; margin:30px auto 0; width:100%; }
+.hero-quick-actions .hero-action { min-height:52px; min-width:205px; padding:13px 23px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; font-family:inherit; font-size:15px; font-weight:700; line-height:1.4; transition:transform .25s ease,box-shadow .25s ease,background .25s ease; box-shadow:0 8px 22px rgba(0,0,0,.16); }
+.hero-quick-actions .hero-action:hover { transform:translateY(-3px); box-shadow:0 13px 28px rgba(0,0,0,.22); }
+.hero-quick-actions .hero-action-member { color:#fff; background:#16845b; border:1px solid rgba(255,255,255,.55); }
+.hero-quick-actions .hero-action-member:hover { background:#0f6d49; }
+.hero-quick-actions .hero-action-apply { color:#145b42; background:#fff; border:1px solid rgba(255,255,255,.8); }
+.hero-quick-actions .hero-action-apply:hover { background:#f1f8f4; }
+.hero-quick-actions .hero-action i { font-size:17px; }
+@media (max-width:600px) { .hero-quick-actions { gap:10px; margin-top:24px; } .hero-quick-actions .hero-action { width:min(100%,340px); min-width:0; min-height:49px; padding:12px 16px; font-size:14px; } }
+
 </style>
 
 </head>
@@ -1440,6 +1452,17 @@ html.force-mobile-device img, html.force-mobile-device video, html.force-mobile-
                 it works in voluntary and humanitarian action and
                 community service.
             </p>
+
+            <div class="hero-quick-actions" aria-label="Member and application actions">
+                <a href="login.html" class="hero-action hero-action-member">
+                    <i class="fa-solid fa-user"></i>
+                    <span data-i18n="memberLogin">دخول الأعضاء</span>
+                </a>
+                <a href="volunteer.html" class="hero-action hero-action-apply">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <span data-i18n="volunteerTraining">تقديم طلب تطوع أو تدريب</span>
+                </a>
+            </div>
 
         </div>
     </div>
