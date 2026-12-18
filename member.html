@@ -3382,23 +3382,23 @@ function renderMembershipCard(profile) {
 
     qrContainer.innerHTML = "";
     if (window.QRCode && memberCode) {
+        // Keep the QR payload compact and self-contained so it can be scanned reliably.
+        // The printed card itself displays the full profile details and photo.
         const payload = JSON.stringify({
-            organization: "Al-Ashraf Development Organization",
-            member_id: memberCode,
+            org: "AL-ASHRAF",
+            id: memberCode,
             name: profile.full_name_ar || "",
             position: profile.position || "",
             phone: profile.phone || "",
-            status: statusLabel,
-            photo: profile.avatar_url || "",
-            updated_at: profile.updated_at || new Date().toISOString()
+            status: statusLabel
         });
-        new QRCode(qrContainer, {
+        new window.QRCode(qrContainer, {
             text: payload,
-            width: 106,
-            height: 106,
+            width: 140,
+            height: 140,
             colorDark: "#063c28",
             colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.M
+            correctLevel: window.QRCode.CorrectLevel.M
         });
     } else {
         qrContainer.textContent = "تعذر إنشاء رمز QR. تحقق من الاتصال ثم أعد تحميل الصفحة.";
