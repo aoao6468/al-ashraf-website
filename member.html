@@ -2035,6 +2035,43 @@
   .form-card, .profile-card { min-width:0; }
 }
 
+
+/* Final mobile fit: keep the entire membership card inside the screen */
+html, body { max-width:100%; overflow-x:hidden !important; }
+@media (max-width: 800px) {
+  .main, .profile-layout, .profile-layout > *, .membership-card-section {
+    width:100% !important; max-width:100% !important; min-width:0 !important;
+    box-sizing:border-box !important;
+  }
+  .membership-card {
+    display:block !important; width:100% !important; max-width:100% !important;
+    min-width:0 !important; box-sizing:border-box !important; margin:0 auto !important;
+  }
+  .membership-card-head {
+    width:100% !important; min-width:0 !important; box-sizing:border-box !important;
+    flex-wrap:wrap !important;
+  }
+  .membership-org { min-width:0 !important; flex:1 1 130px !important; }
+  .membership-card-body {
+    width:100% !important; min-width:0 !important; box-sizing:border-box !important;
+    display:flex !important; flex-direction:column !important; align-items:center !important;
+    gap:12px !important; padding:16px 12px !important;
+  }
+  .membership-photo-wrap { order:0 !important; }
+  .membership-details { order:1 !important; width:100% !important; min-width:0 !important; }
+  .membership-qr-area {
+    order:2 !important; width:100% !important; min-width:0 !important;
+    display:flex !important; flex-direction:column !important; align-items:center !important;
+    justify-content:center !important; gap:7px !important;
+  }
+  .membership-qr {
+    width:128px !important; height:128px !important;
+    min-width:128px !important; min-height:128px !important;
+    flex:0 0 128px !important; box-sizing:border-box !important;
+  }
+  .membership-card-foot { width:100% !important; box-sizing:border-box !important; flex-wrap:wrap !important; }
+}
+
 </style>
 
 </head>
