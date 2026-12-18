@@ -15,7 +15,8 @@ main{max-width:1200px;margin:25px auto;padding:0 16px}.stats{display:grid;grid-t
 .tabs,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,.filter{padding:9px 14px;border-radius:9px;background:#e7eee9;color:#42534a;font-weight:700}.tab.active,.filter.active{background:var(--g);color:#fff}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.toolbar h2{font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{padding:16px;min-width:0}.card h3{font-size:15px;margin:0 0 5px}.card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:5px 0}.badge{display:inline-block;padding:4px 10px;border-radius:25px;font-size:11px;font-weight:700;margin:8px 0}.pending{background:#fff5df;color:#a86c00}.approved{background:#e7f5ec;color:#167348}.rejected{background:#fff0f0;color:var(--red)}.card .btn{font-size:12px;padding:7px 11px;margin-top:8px}
 .empty{grid-column:1/-1;text-align:center;padding:30px;background:white;border:1px dashed #cbd9d0;border-radius:12px;color:var(--muted)}
-.modal{display:none;position:fixed;inset:0;background:#071b11aa;z-index:5;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modalbox{width:min(700px,100%);max-height:90vh;overflow:auto;padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{font-size:18px}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.detail{background:#f5f8f5;padding:10px;border-radius:9px;min-width:0}.detail small{display:block;color:var(--muted)}.detail b{font-size:13px;overflow-wrap:anywhere}label{display:block;font-weight:700;margin:14px 0 6px}textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}.modalactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#notice{display:none;position:fixed;bottom:15px;left:15px;background:#183b29;color:white;padding:12px 15px;border-radius:10px;z-index:8}
+.modal{display:none;position:fixed;inset:0;background:#071b11aa;z-index:5;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modalbox{width:min(700px,100%);max-height:90vh;overflow:auto;padding:20px}
+.confirm-overlay{display:none;position:fixed;inset:0;background:#071b11b8;backdrop-filter:blur(4px);z-index:20;align-items:center;justify-content:center;padding:18px}.confirm-overlay.show{display:flex}.confirm-box{width:min(420px,100%);background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:20px;padding:25px 22px;text-align:center;box-shadow:0 22px 70px #071b1140;animation:confirmIn .18s ease-out}.confirm-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 13px;background:#e8f4ec;color:var(--g);font-size:26px}.confirm-box h2{font-size:19px;margin:0 0 8px;color:var(--gd)}.confirm-box p{font-size:13px;line-height:1.9;color:var(--muted);margin:0}.confirm-name{display:block;color:var(--ink);font-weight:800;margin:8px 0 0}.confirm-actions{display:flex;gap:9px;margin-top:22px}.confirm-actions button{flex:1;padding:11px 14px;border-radius:11px;font-weight:800}.confirm-cancel{background:#edf2ef;color:#43534a}.confirm-yes{background:linear-gradient(110deg,var(--gd),var(--g));color:#fff;box-shadow:0 5px 13px #0b5d3b26}.confirm-yes:disabled{opacity:.6;cursor:wait}@keyframes confirmIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{font-size:18px}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.detail{background:#f5f8f5;padding:10px;border-radius:9px;min-width:0}.detail small{display:block;color:var(--muted)}.detail b{font-size:13px;overflow-wrap:anywhere}label{display:block;font-weight:700;margin:14px 0 6px}textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}.modalactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#notice{display:none;position:fixed;bottom:15px;left:15px;background:#183b29;color:white;padding:12px 15px;border-radius:10px;z-index:8}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.grid{grid-template-columns:1fr}.details{grid-template-columns:1fr}h1{font-size:17px}}
 </style></head><body>
 <header><div><h1><i class="fa-solid fa-people-group"></i> إدارة الموارد البشرية</h1><p>منظمة الأشراف للتنمية · بوابة مراجعة الطلبات والعضوية</p></div><div class="actions"><button class="btn light" onclick="refreshAll()"><i class="fa-solid fa-rotate"></i> تحديث</button><button class="btn light" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> خروج</button></div></header>
@@ -28,7 +29,20 @@ main{max-width:1200px;margin:25px auto;padding:0 16px}.stats{display:grid;grid-t
 <section id="membersView" hidden><div class="toolbar"><h2>مراجعة طلبات العضوية</h2><div class="filters" id="memberFilters"><button class="filter active" data-filter="pending">قيد المراجعة</button><button class="filter" data-filter="rejected">مرفوض</button><button class="filter" data-filter="all">الكل</button></div></div><div id="membersGrid" class="grid"></div></section>
 <section id="approvedView" hidden><div class="toolbar"><h2>قائمة الأعضاء المعتمدين</h2></div><div id="approvedGrid" class="grid"></div></section>
 </main>
-<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">التفاصيل</h2><button class="btn muted" onclick="closeModal()">إغلاق</button></div><div class="details" id="details"></div><div id="noteArea"><label for="note">ملاحظات داخلية (لا تظهر لمقدم الطلب)</label><textarea id="note" maxlength="4000" placeholder="ملاحظات فريق الموارد البشرية..."></textarea></div><div class="modalactions"><button class="btn green" id="saveNote">حفظ الملاحظة</button><button class="btn green" id="approve">قبول</button><button class="btn red" id="reject">رفض</button></div></div></div><div id="notice"></div>
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">التفاصيل</h2><button class="btn muted" onclick="closeModal()">إغلاق</button></div><div class="details" id="details"></div><div id="noteArea"><label for="note">ملاحظات داخلية (لا تظهر لمقدم الطلب)</label><textarea id="note" maxlength="4000" placeholder="ملاحظات فريق الموارد البشرية..."></textarea></div><div class="modalactions"><button class="btn green" id="saveNote">حفظ الملاحظة</button><button class="btn green" id="approve">قبول</button><button class="btn red" id="reject">رفض</button></div></div></div>
+<div class="confirm-overlay" id="approvalConfirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="confirm-box">
+    <div class="confirm-icon"><i class="fa-solid fa-circle-check"></i></div>
+    <h2 id="confirmTitle">تأكيد قبول الطلب</h2>
+    <p id="confirmText">هل أنت متأكد من قبول هذا الطلب؟</p>
+    <span class="confirm-name" id="confirmName"></span>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-cancel" id="cancelApproval">تراجع</button>
+      <button type="button" class="confirm-yes" id="confirmApprovalBtn"><i class="fa-solid fa-check"></i> نعم، تأكيد القبول</button>
+    </div>
+  </div>
+</div>
+<div id="notice"></div>
 <script>
 const SUPABASE_URL="https://hoivwjarrxxvieboujzy.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_1uf_RSuk4F75Sbtt7nfc5Q_DmjTCWhO";
@@ -50,7 +64,38 @@ function closeModal(){document.getElementById("modal").classList.remove("show");
 async function sendApprovalEmail(recordType,recordId){const {data,error}=await db.functions.invoke("send-approval-email",{body:{record_type:recordType,record_id:recordId}});if(error||data?.error){console.error("Approval email issue:",error||data);toast("تم الاعتماد، لكن تعذر إرسال البريد الإلكتروني.");return}if(data?.sent)toast("تم الاعتماد وإرسال البريد الإلكتروني.");else if(data?.already_sent)toast("تم الاعتماد، وقد سبق إرسال البريد.");else if(data?.already_processing)toast("تم الاعتماد، وجارٍ تجهيز رسالة البريد.");}
 async function updateApp(status){if(!record)return;const id=record.id;let r=await db.rpc("hr_update_application",{p_application_id:id,p_status:status||record.status,p_internal_note:document.getElementById("note").value});if(r.error){toast("تعذر الحفظ: "+r.error.message);return}closeModal();await refreshAll();if(status==="approved")await sendApprovalEmail("application",id);else toast("تم حفظ التحديث")}
 async function updateMember(status){if(!record)return;const id=record.id;let r=await db.rpc("hr_update_member_status",{p_profile_id:id,p_status:status});if(r.error){toast("تعذر تحديث العضوية: "+r.error.message);return}closeModal();await refreshAll();if(status==="approved")await sendApprovalEmail("membership",id);else toast("تم تحديث حالة العضوية")}
-document.getElementById("saveNote").onclick=()=>updateApp();document.getElementById("approve").onclick=()=>kind==="application"?updateApp("approved"):updateMember("approved");document.getElementById("reject").onclick=()=>kind==="application"?updateApp("rejected"):updateMember("rejected");
+function openApprovalConfirmation(){
+  if(!record)return;
+  const isApplication=kind==="application";
+  const applicantName=isApplication?record.full_name:(record.full_name_ar||record.full_name_en||"العضو");
+  const typeText=isApplication?(record.application_type==="training"?"طلب التدريب":"طلب التطوع"):"طلب العضوية";
+  document.getElementById("confirmTitle").textContent="تأكيد قبول "+typeText;
+  document.getElementById("confirmText").textContent="هل أنت متأكد من اعتماد "+typeText+"؟ سيتم تحديث الحالة وإرسال إشعار إلى البريد الإلكتروني المسجل عند نجاح العملية.";
+  document.getElementById("confirmName").textContent=applicantName;
+  document.getElementById("confirmApprovalBtn").disabled=false;
+  document.getElementById("confirmApprovalBtn").innerHTML='<i class="fa-solid fa-check"></i> نعم، تأكيد القبول';
+  document.getElementById("approvalConfirm").classList.add("show");
+}
+function closeApprovalConfirmation(){document.getElementById("approvalConfirm").classList.remove("show")}
+async function confirmApproval(){
+  const btn=document.getElementById("confirmApprovalBtn");
+  if(!record)return;
+  btn.disabled=true;btn.textContent="جارٍ اعتماد الطلب...";
+  try{
+    if(kind==="application")await updateApp("approved");
+    else await updateMember("approved");
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<i class="fa-solid fa-check"></i> نعم، تأكيد القبول';
+    closeApprovalConfirmation();
+  }
+}
+document.getElementById("cancelApproval").onclick=closeApprovalConfirmation;
+document.getElementById("confirmApprovalBtn").onclick=confirmApproval;
+document.getElementById("approvalConfirm").addEventListener("click",e=>{if(e.target.id==="approvalConfirm")closeApprovalConfirmation()});
+document.getElementById("saveNote").onclick=()=>updateApp();
+document.getElementById("approve").onclick=openApprovalConfirmation;
+document.getElementById("reject").onclick=()=>kind==="application"?updateApp("rejected"):updateMember("rejected");
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("appsView").hidden=b.dataset.tab!=="apps";document.getElementById("membersView").hidden=b.dataset.tab!=="members";document.getElementById("approvedView").hidden=b.dataset.tab!=="approved"});
 document.querySelectorAll("#appFilters button").forEach(b=>b.onclick=()=>{af=b.dataset.filter;document.querySelectorAll("#appFilters button").forEach(x=>x.classList.toggle("active",x===b));render()});
 document.querySelectorAll("#memberFilters button").forEach(b=>b.onclick=()=>{mf=b.dataset.filter;document.querySelectorAll("#memberFilters button").forEach(x=>x.classList.toggle("active",x===b));render()});
