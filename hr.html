@@ -24,6 +24,13 @@ main{max-width:1200px;margin:25px auto;padding:0 16px}.stats{display:grid;grid-t
 <div class="stats">
 <div class="stat"><small>طلبات التطوع والتدريب</small><b id="sApps">—</b></div><div class="stat"><small>طلبات قيد المراجعة</small><b id="sPending">—</b></div><div class="stat"><small>الأعضاء المعتمدون</small><b id="sApproved">—</b></div><div class="stat"><small>طلبات العضوية المعلقة</small><b id="sMemberPending">—</b></div>
 </div>
+<section class="card" id="receptionControl" style="padding:16px;margin:18px 0;border:1px solid var(--line);border-right:4px solid var(--gold);">
+  <div class="toolbar"><div><h2 style="margin:0 0 5px;font-size:17px;">استقبال طلبات التطوع والتدريب</h2><p style="margin:0;color:var(--muted);font-size:12px;">إعداد مشترك مع الإدارة؛ أي تغيير يظهر للطرفين ويطبق على نموذج التقديم.</p></div><span id="hrReceptionStatus" class="badge">جارٍ التحميل...</span></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;">
+    <strong id="hrReceptionHint" style="font-size:13px;">—</strong>
+    <button type="button" class="btn green" id="hrReceptionToggle" onclick="toggleHrReception()" disabled>جارٍ التحميل...</button>
+  </div>
+</section>
 <nav class="tabs"><button class="tab active" data-tab="apps">التطوع والتدريب</button><button class="tab" data-tab="members">طلبات العضوية</button><button class="tab" data-tab="approved">الأعضاء المعتمدون</button></nav>
 <section id="appsView"><div class="toolbar"><h2>طلبات التطوع والتدريب</h2><div class="filters" id="appFilters"><button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="pending">قيد المراجعة</button><button class="filter" data-filter="approved">مقبول</button><button class="filter" data-filter="rejected">مرفوض</button></div></div><div id="appsGrid" class="grid"><div class="empty">جارٍ التحميل...</div></div></section>
 <section id="membersView" hidden><div class="toolbar"><h2>مراجعة طلبات العضوية</h2><div class="filters" id="memberFilters"><button class="filter active" data-filter="pending">قيد المراجعة</button><button class="filter" data-filter="rejected">مرفوض</button><button class="filter" data-filter="all">الكل</button></div></div><div id="membersGrid" class="grid"></div></section>
@@ -54,6 +61,63 @@ function toast(t){let n=document.getElementById("notice");n.textContent=t;n.styl
 async function guard(){let {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace("login.html");return false}let r=await db.rpc("get_my_profile");let p=Array.isArray(r.data)?r.data[0]:null;if(r.error||!p||p.role!=="hr"||p.status!=="approved"){await db.auth.signOut();location.replace("login.html");return false}return true}
 async function logout(){await db.auth.signOut();location.replace("login.html")}
 async function refreshAll(){await Promise.all([loadApps(),loadMembers()]);render()}
+
+let hrReceptionOpen=null;
+let hrReceptionBusy=false;
+function renderHrReception(isOpen){
+  hrReceptionOpen=!!isOpen;
+  const status=document.getElementById("hrReceptionStatus");
+  const hint=document.getElementById("hrReceptionHint");
+  const btn=document.getElementById("hrReceptionToggle");
+  if(!status||!hint||!btn)return;
+  status.textContent=hrReceptionOpen?"الاستقبال مفتوح":"الاستقبال مغلق";
+  status.style.background=hrReceptionOpen?"#e7f5ec":"#fff0f0";
+  status.style.color=hrReceptionOpen?"#167348":"#c83d3d";
+  hint.textContent=hrReceptionOpen?"يمكن استقبال طلبات تطوع وتدريب جديدة.":"التقديم مغلق حالياً؛ لن تُقبل طلبات جديدة.";
+  btn.textContent=hrReceptionOpen?"إيقاف استقبال الطلبات":"تشغيل استقبال الطلبات";
+  btn.className="btn "+(hrReceptionOpen?"red":"green");
+  btn.disabled=hrReceptionBusy;
+}
+async function loadHrReception(){
+  const btn=document.getElementById("hrReceptionToggle");
+  if(!btn)return;
+  btn.disabled=true;
+  try{
+    const {data,error}=await db.from("application_settings").select("is_open").eq("id",1).single();
+    if(error)throw error;
+    renderHrReception(data.is_open===true);
+  }catch(e){
+    console.error("HR reception status load failed:",e);
+    const status=document.getElementById("hrReceptionStatus");
+    if(status)status.textContent="تعذر تحميل الحالة";
+    btn.textContent="تعذر الاتصال";
+    btn.disabled=true;
+    toast("تعذر تحميل حالة استقبال الطلبات.");
+  }
+}
+async function toggleHrReception(){
+  if(hrReceptionBusy||hrReceptionOpen===null)return;
+  const next=!hrReceptionOpen;
+  hrReceptionBusy=true;
+  renderHrReception(hrReceptionOpen);
+  try{
+    const {data,error}=await db.from("application_settings")
+      .update({is_open:next,updated_at:new Date().toISOString()})
+      .eq("id",1).select("is_open").single();
+    if(error)throw error;
+    if(!data)throw new Error("لم يتم إرجاع حالة الاستقبال بعد الحفظ.");
+    renderHrReception(data.is_open===true);
+    toast(data.is_open?"تم تشغيل استقبال طلبات التطوع والتدريب للإدارة وHR.":"تم إيقاف استقبال طلبات التطوع والتدريب للإدارة وHR.");
+  }catch(e){
+    console.error("HR reception toggle failed:",e);
+    toast("تعذر تغيير حالة الاستقبال: "+(e.message||"خطأ غير معروف"));
+    await loadHrReception();
+  }finally{
+    hrReceptionBusy=false;
+    if(hrReceptionOpen!==null)renderHrReception(hrReceptionOpen);
+  }
+}
+
 async function loadApps(){let r=await db.from("volunteer_applications").select("id,full_name,phone,email,education,specialization,address,application_type,field,experience,reason,cv_url,status,admin_note,created_at,another_phone,age,gender,high_school_specialization,volunteer_experience,experience_details,availability,preferred_contact").order("created_at",{ascending:false});if(r.error){apps=[];toast("تعذر تحميل الطلبات: "+r.error.message)}else apps=r.data||[]}
 async function loadMembers(){let r=await db.from("profiles").select("id,email,full_name_ar,full_name_en,age,education,address,phone,status,role,created_at").eq("role","member").order("created_at",{ascending:false});if(r.error){members=[];toast("تعذر تحميل الأعضاء: "+r.error.message)}else members=r.data||[]}
 function card(x,k){let title=k==="application"?x.full_name:(x.full_name_ar||x.full_name_en);let sub=k==="application"?(x.application_type==="training"?"طلب تدريب":"طلب تطوع"):(x.email||x.phone);return '<article class="card"><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p><span class="badge '+esc(x.status)+'">'+esc(label(x.status))+'</span><br><button class="btn muted" onclick="openRecord(\''+k+'\',\''+x.id+'\')">عرض التفاصيل</button></article>'}
@@ -102,7 +166,7 @@ document.querySelectorAll("#memberFilters button").forEach(b=>b.onclick=()=>{mf=
 (async()=>{
   try {
     const allowed=await guard();
-    if(allowed) await refreshAll();
+    if(allowed){ await Promise.all([refreshAll(),loadHrReception()]); setInterval(loadHrReception,5000); }
   } catch(error) {
     console.error("HR dashboard initialization failed:",error);
     toast("تعذر تشغيل لوحة الموارد البشرية. حدّث الصفحة، وإذا استمرت المشكلة أرسل لقطة شاشة.");
