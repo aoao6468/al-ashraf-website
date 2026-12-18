@@ -2009,9 +2009,9 @@
 .membership-card-body{display:grid;grid-template-columns:100px minmax(0,1fr) 126px;gap:15px;align-items:center;padding:20px 18px}
 .membership-photo-wrap{width:96px;height:112px;border:3px solid #d7e9de;border-radius:12px;overflow:hidden;background:#eaf7f1}.membership-photo{width:100%;height:100%;object-fit:cover}
 .membership-details{display:grid;gap:10px;min-width:0}.membership-field{display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #e1eee6;padding-bottom:6px}.membership-field span{font-size:9px;color:#718078}.membership-field strong{font-size:12px;color:#173b2c;overflow-wrap:anywhere}
-.membership-qr-area{display:flex;flex-direction:column;align-items:center;gap:6px}.membership-qr{width:116px;height:116px;min-width:0;min-height:0;padding:5px;overflow:hidden;box-sizing:border-box;background:#fff;border:1px solid #dce9e0;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.membership-qr svg,.membership-qr img,.membership-qr canvas{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain}.membership-qr-area small{display:block;max-width:130px;font-size:8px;line-height:1.5;color:#66766d;text-align:center;overflow-wrap:anywhere}
+.membership-qr-area{display:flex;flex-direction:column;align-items:center;gap:6px}.membership-qr{width:128px;height:128px;min-width:128px;min-height:128px;padding:2px;overflow:hidden;box-sizing:border-box;background:#fff;border:2px solid #dce9e0;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:0 0 128px}.membership-qr svg,.membership-qr img,.membership-qr canvas{display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain;flex:none}.membership-qr svg{overflow:hidden}.membership-qr-area small{display:block;max-width:150px;font-size:8px;line-height:1.5;color:#66766d;text-align:center;overflow-wrap:anywhere}
 .membership-card-foot{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;background:#e8f4ed;color:#567164;font-size:8px}.membership-actions{display:flex;justify-content:center;margin-top:13px}.membership-hidden-id{display:none}
-@media(max-width:560px){.membership-card-body{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px 10px}.membership-photo-wrap{width:72px;height:88px}.membership-qr-area{grid-column:1/-1;flex-direction:row;justify-content:center}.membership-qr{width:100px;height:100px}.membership-card-head{padding:12px 10px;gap:8px}.membership-logo{width:43px;height:43px}.membership-org strong{font-size:11px}.membership-status{font-size:8px;padding:6px 7px}}
+@media(max-width:560px){.membership-card-body{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:14px 10px}.membership-photo-wrap{width:72px;height:88px}.membership-qr-area{grid-column:1/-1;flex-direction:row;justify-content:center}.membership-qr{width:124px!important;height:124px!important;min-width:124px!important;min-height:124px!important;flex-basis:124px!important}.membership-card-head{padding:12px 10px;gap:8px}.membership-logo{width:43px;height:43px}.membership-org strong{font-size:11px}.membership-status{font-size:8px;padding:6px 7px}}
 
 
 /* Responsive profile and membership-card corrections */
@@ -2029,6 +2029,7 @@
   .membership-photo-wrap { grid-row:1; width:82px; height:96px; }
   .membership-details { grid-row:2; width:100%; }
   .membership-qr-area { grid-row:3; grid-column:1; width:100%; flex-direction:column; }
+  .membership-qr-area { align-items:center; justify-content:center; gap:7px; }
   .membership-qr { width:116px; height:116px; }
   .membership-card-foot { flex-wrap:wrap; font-size:7px; }
   .form-card, .profile-card { min-width:0; }
