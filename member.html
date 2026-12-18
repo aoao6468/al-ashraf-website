@@ -3332,7 +3332,13 @@ function populateProfile(
 
     const memberCode = profile.id ? String(profile.id).toUpperCase() : "";
     document.getElementById("memberId").textContent = memberCode ? memberCode.substring(0, 8) : "-";
-    renderMembershipCard(profile);
+    try {
+        renderMembershipCard(profile);
+    } catch (cardError) {
+        console.error("Membership card rendering error:", cardError);
+        const qr = document.getElementById("memberQrCode");
+        if (qr) qr.textContent = "تعذر عرض البطاقة حالياً. يمكنك استخدام بقية حسابك بشكل طبيعي.";
+    }
 
 
     document.getElementById(
