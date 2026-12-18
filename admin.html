@@ -6349,9 +6349,10 @@ document.addEventListener(
         if (!authenticated) {
 
             console.warn(
-                "❌ Admin authentication failed."
+                "❌ Admin authentication failed. Redirecting to login."
             );
 
+            window.location.replace("login.html");
             return;
         }
 
