@@ -8116,6 +8116,7 @@ async function loadMembers() {
                     full_name_en,
                     age,
                     education,
+                    position,
                     address,
                     phone,
                     avatar_url,
@@ -8450,6 +8451,19 @@ function renderMembers() {
                                 )}
                             </span>
 
+                        </div>
+
+                    </div>
+
+
+                    <div class="member-info-row">
+
+                        <i class="fa-solid fa-user-tie"></i>
+                        <div>
+                            <span class="member-info-label">Position</span>
+                            <span class="member-info-value">
+                                ${escapeHtml(member.position || "Not provided")}
+                            </span>
                         </div>
 
                     </div>
