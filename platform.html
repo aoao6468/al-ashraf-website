@@ -75,7 +75,7 @@
     .platform-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:23px; }
     .platform-card { overflow:hidden; border:1px solid #e4eee9; border-radius:18px; background:#fff; box-shadow:0 10px 30px rgba(8,61,42,.07); }
     .platform-card-image { height:210px; background:linear-gradient(135deg,#eaf7f1,#d7eee2); display:grid; place-items:center; color:#16845b; font-size:35px; }
-    .platform-card-image img { width:100%; height:100%; object-fit:cover; }
+    .platform-card-image img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
     .platform-card-body { padding:19px 20px 22px; }
     .platform-card h4 { color:#083d2a; font-size:17px; line-height:1.6; margin:0 0 8px; }
     .platform-card p { color:#64736b; font-size:13px; line-height:1.9; margin:0; }
@@ -83,7 +83,7 @@
     .upcoming-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
     .upcoming-card { display:grid; grid-template-columns:190px minmax(0,1fr); overflow:hidden; border:1px solid #e1eee7; border-radius:19px; background:#fff; box-shadow:0 12px 34px rgba(8,61,42,.07); }
     .upcoming-image { min-height:235px; background:linear-gradient(145deg,#dff2e8,#b9dfca); display:grid; place-items:center; color:#16845b; font-size:32px; }
-    .upcoming-image img { width:100%; height:100%; object-fit:cover; }
+    .upcoming-image img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
     .upcoming-content { padding:19px; min-width:0; }
     .upcoming-content h4 { color:#083d2a; font-size:17px; margin:0 0 13px; line-height:1.6; }
     .upcoming-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px 13px; }
@@ -431,6 +431,46 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-  </script>
+  
+const PLATFORM_SUPABASE_URL = "https://hoivwjarrxxvieboujzy.supabase.co";
+const PLATFORM_SUPABASE_KEY = "sb_publishable_1uf_RSuk4F75Sbtt7nfc5Q_DmjTCWhO";
+const platformDb = window.supabase.createClient(PLATFORM_SUPABASE_URL, PLATFORM_SUPABASE_KEY);
+const platformText = (value) => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function platformEmpty(message, icon) {
+ return '<div class="platform-empty"><i class="'+icon+'"></i><strong>'+platformText(message)+'</strong></div>';
+}
+function platformImage(url, alt, cls) {
+ return url ? '<img class="'+cls+'" src="'+platformText(url)+'" alt="'+platformText(alt)+'" loading="lazy" decoding="async" onerror="this.closest(\'.'+cls+'-wrap\')?.classList.add(\'image-error\');this.remove();">' : '';
+}
+async function loadPublicPlatform() {
+ const cardsBox=document.getElementById("workshopCards"), workshopsBox=document.getElementById("upcomingWorkshops");
+ try {
+  const [cardsResult, workshopsResult]=await Promise.all([
+   platformDb.from("platform_cards").select("id,title,description,image_url,display_order").eq("is_visible",true).order("display_order").order("created_at",{ascending:false}),
+   platformDb.from("platform_workshops").select("id,title,image_url,workshop_date,start_time,end_time,lecturer_name,max_participants").eq("is_visible",true).gte("workshop_date",new Date().toISOString().slice(0,10)).order("workshop_date").order("start_time")
+  ]);
+  if(cardsResult.error) throw cardsResult.error;
+  if(workshopsResult.error) throw workshopsResult.error;
+  cardsBox.innerHTML=cardsResult.data.length ? cardsResult.data.map(x=>'<article class="platform-card"><div class="platform-card-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-solid fa-image"></i>')+'</div><div class="platform-card-body"><h4>'+platformText(x.title)+'</h4><p>'+platformText(x.description)+'</p></div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No cards published yet":"لا توجد بطاقات منشورة حالياً","fa-solid fa-chalkboard-user");
+  workshopsBox.innerHTML=workshopsResult.data.length ? workshopsResult.data.map(x=>'<article class="upcoming-card"><div class="upcoming-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-regular fa-calendar-check"></i>')+'</div><div class="upcoming-content"><h4>'+platformText(x.title)+'</h4><div class="upcoming-meta"><div><i class="fa-regular fa-calendar"></i>'+platformText(x.workshop_date)+'</div><div><i class="fa-regular fa-clock"></i>'+platformText(x.start_time.slice(0,5))+' – '+platformText(x.end_time.slice(0,5))+'</div><div><i class="fa-solid fa-user-tie"></i>'+platformText(x.lecturer_name)+'</div><div><i class="fa-solid fa-users"></i>'+platformText(x.max_participants)+'</div></div><div class="countdown"><i class="fa-solid fa-hourglass-half"></i><strong data-workshop-date="'+platformText(x.workshop_date)+'T'+platformText(x.start_time)+'">—</strong></div></div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No upcoming workshops yet":"لا توجد ورش قادمة حالياً","fa-regular fa-calendar-check");
+  updatePlatformCountdowns();
+ } catch(error) {
+  console.error("Platform content load failed",error);
+  cardsBox.innerHTML=platformEmpty("تعذر تحميل البطاقات حالياً","fa-solid fa-triangle-exclamation");
+  workshopsBox.innerHTML=platformEmpty("تعذر تحميل الورش حالياً","fa-solid fa-triangle-exclamation");
+ }
+}
+function updatePlatformCountdowns(){
+ document.querySelectorAll("[data-workshop-date]").forEach(el=>{
+  const target=new Date(el.dataset.workshopDate).getTime(),diff=target-Date.now();
+  if(!Number.isFinite(target)) {el.textContent="";return;}
+  if(diff<=0){el.textContent=document.documentElement.lang==="en"?"Starting / in progress":"بدأ موعد الورشة";return;}
+  const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000);
+  el.textContent=document.documentElement.lang==="en"?days+"d "+hours+"h "+mins+"m":days+" يوم "+hours+" ساعة "+mins+" دقيقة";
+ });
+}
+document.addEventListener("DOMContentLoaded",loadPublicPlatform);
+
+</script>
 </body>
 </html>
