@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16845b">
+  <meta name="description" content="منصة الأشراف الرقمية للدورات التدريبية والورش والاجتماعات.">
+  <title>منصة الأشراف الرقمية | منظمة الأشراف للتنمية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Platform page styles — scoped to avoid changing the rest of the website */
+    body.platform-page { font-family:"Cairo","Inter",sans-serif; background:#fff; color:#17221d; }
+    .platform-page .navbar { position:sticky; top:0; z-index:1000; background:rgba(255,255,255,.96); backdrop-filter:blur(14px); box-shadow:0 5px 24px rgba(8,61,42,.07); }
+    .platform-page .nav-inner { min-height:82px; }
+    .platform-page .platform-nav-links { display:flex; align-items:center; gap:25px; }
+    .platform-page .platform-nav-links a { color:#39483f; font-size:13px; font-weight:700; transition:.25s; }
+    .platform-page .platform-nav-links a:hover { color:#16845b; }
+    .platform-page .platform-lang { border:1px solid #e4eee9; background:#fff; color:#0d6042; width:42px; height:42px; border-radius:50%; font-weight:800; }
+    .platform-page .platform-menu { display:none; width:42px; height:42px; border:0; border-radius:11px; background:#16845b; color:#fff; font-size:17px; }
+
+    .platform-hero { position:relative; overflow:hidden; padding:92px 0 88px; color:#fff; background:linear-gradient(120deg,#083d2a 0%,#0d6042 52%,#16845b 100%); }
+    .platform-hero:before,.platform-hero:after { content:""; position:absolute; border:1px solid rgba(255,255,255,.12); border-radius:50%; pointer-events:none; }
+    .platform-hero:before { width:480px;height:480px;right:-170px;top:-250px; }
+    .platform-hero:after { width:620px;height:620px;left:-300px;bottom:-430px; }
+    .platform-hero-inner { position:relative; z-index:1; max-width:820px; }
+    .platform-kicker { display:inline-flex; align-items:center; gap:9px; padding:8px 15px; border:1px solid rgba(255,255,255,.24); border-radius:40px; background:rgba(255,255,255,.09); color:#d8f5e6; font-size:12px; font-weight:800; margin-bottom:22px; }
+    .platform-hero h1 { color:#fff; font-size:clamp(34px,5vw,57px); line-height:1.3; margin:0 0 17px; font-weight:800; }
+    .platform-hero h1 span { color:#a9e7c8; }
+    .platform-hero p { max-width:650px; color:rgba(255,255,255,.84); font-size:16px; line-height:2; margin:0; }
+     .platform-hero .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.platform-hero-inner {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    max-width: 820px;
+    min-width: 0;
+}
+
+.platform-hero-mark {
+    position: relative;
+    flex: 0 0 170px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.16);
+}
+    .platform-hero-mark img { width:112px; height:112px; object-fit:contain; filter:drop-shadow(0 8px 20px rgba(0,0,0,.16)); }
+
+    .platform-section { padding:78px 0; }
+    .platform-section.soft { background:#f4fbf7; }
+    .platform-heading { max-width:720px; margin:0 auto 38px; text-align:center; }
+    .platform-eyebrow { color:#16845b; font-size:12px; font-weight:800; letter-spacing:.5px; margin-bottom:9px; }
+    .platform-heading h2 { color:#083d2a; font-size:clamp(26px,3.5vw,38px); margin:0 0 12px; font-weight:800; }
+    .platform-heading p { color:#64736b; font-size:14px; line-height:1.9; margin:0; }
+    .platform-subheading { display:flex; align-items:center; gap:12px; margin:42px 0 20px; }
+    .platform-subheading:before { content:""; width:5px; height:29px; border-radius:8px; background:#16845b; }
+    .platform-subheading h3 { margin:0; color:#083d2a; font-size:21px; font-weight:800; }
+    .platform-subheading span { color:#7a867f; font-size:12px; margin-inline-start:auto; }
+
+    .platform-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:23px; }
+    .platform-card { overflow:hidden; border:1px solid #e4eee9; border-radius:18px; background:#fff; box-shadow:0 10px 30px rgba(8,61,42,.07); }
+    .platform-card-image { height:210px; background:linear-gradient(135deg,#eaf7f1,#d7eee2); display:grid; place-items:center; color:#16845b; font-size:35px; }
+    .platform-card-image img { width:100%; height:100%; object-fit:cover; }
+    .platform-card-body { padding:19px 20px 22px; }
+    .platform-card h4 { color:#083d2a; font-size:17px; line-height:1.6; margin:0 0 8px; }
+    .platform-card p { color:#64736b; font-size:13px; line-height:1.9; margin:0; }
+
+    .upcoming-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+    .upcoming-card { display:grid; grid-template-columns:190px minmax(0,1fr); overflow:hidden; border:1px solid #e1eee7; border-radius:19px; background:#fff; box-shadow:0 12px 34px rgba(8,61,42,.07); }
+    .upcoming-image { min-height:235px; background:linear-gradient(145deg,#dff2e8,#b9dfca); display:grid; place-items:center; color:#16845b; font-size:32px; }
+    .upcoming-image img { width:100%; height:100%; object-fit:cover; }
+    .upcoming-content { padding:19px; min-width:0; }
+    .upcoming-content h4 { color:#083d2a; font-size:17px; margin:0 0 13px; line-height:1.6; }
+    .upcoming-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px 13px; }
+    .upcoming-meta div { display:flex; align-items:flex-start; gap:8px; color:#5c6d63; font-size:12px; line-height:1.7; }
+    .upcoming-meta i { color:#16845b; margin-top:4px; }
+    .countdown { margin-top:15px; padding:10px 12px; border-radius:11px; background:#f0f8f3; color:#0d6042; font-size:12px; font-weight:800; display:flex; align-items:center; gap:8px; }
+    .countdown strong { font-variant-numeric:tabular-nums; }
+
+    .platform-empty { grid-column:1/-1; padding:35px 22px; border:1px dashed #c8ded1; border-radius:16px; background:rgba(255,255,255,.72); text-align:center; color:#718078; }
+    .platform-empty i { display:block; font-size:27px; color:#16845b; margin-bottom:11px; }
+    .platform-empty strong { display:block; color:#315444; font-size:15px; margin-bottom:5px; }
+    .platform-empty p { margin:0; font-size:12px; }
+
+    .meetings-section { position:relative; overflow:hidden; background:linear-gradient(125deg,#083d2a,#0d6042); color:#fff; }
+    .meetings-section .platform-heading h2 { color:#fff; }
+    .meetings-section .platform-heading p { color:rgba(255,255,255,.75); }
+    .meetings-lock-card { max-width:760px; margin:0 auto; padding:34px; border:1px solid rgba(255,255,255,.17); border-radius:22px; background:rgba(255,255,255,.08); backdrop-filter:blur(10px); text-align:center; }
+    .meetings-lock-icon { width:72px; height:72px; margin:0 auto 17px; border-radius:22px; display:grid; place-items:center; background:rgba(169,231,200,.14); color:#a9e7c8; font-size:27px; }
+    .meetings-lock-card h3 { color:#fff; font-size:22px; margin:0 0 9px; }
+    .meetings-lock-card p { color:rgba(255,255,255,.78); font-size:13px; line-height:1.9; margin:0 auto 22px; max-width:560px; }
+    .meetings-login-link { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:47px; padding:0 22px; border-radius:10px; background:#a9e7c8; color:#083d2a; font-size:13px; font-weight:800; transition:.25s; }
+    .meetings-login-link:hover { transform:translateY(-2px); background:#fff; }
+
+    .platform-footer { padding:24px 0; background:#062f21; color:rgba(255,255,255,.75); }
+    .platform-footer-inner { display:flex; align-items:center; justify-content:space-between; gap:18px; font-size:12px; }
+    .platform-footer a { color:#a9e7c8; font-weight:700; }
+
+    [dir="ltr"] .platform-subheading:before { order:0; }
+    [dir="ltr"] .platform-hero-inner { text-align:left; }
+    [dir="ltr"] .platform-subheading span { margin-inline-start:auto; }
+
+    @media(max-width:1050px) {
+      .platform-hero-mark {
+    flex-basis: 130px;
+    width: 130px;
+    height: 130px;
+    opacity: .35;
+}
+      .platform-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .upcoming-grid { grid-template-columns:1fr; }
+      .platform-page .platform-nav-links { gap:14px; }
+    }
+    @media(max-width:800px) {
+      .platform-page .nav-inner { min-height:70px; }
+      .platform-page .platform-nav-links { display:none; position:absolute; top:100%; right:0; left:0; padding:12px 5%; background:#fff; box-shadow:0 14px 25px rgba(0,0,0,.1); flex-direction:column; align-items:stretch; gap:0; }
+      .platform-page .platform-nav-links.open { display:flex; }
+      .platform-page .platform-nav-links a { padding:12px 0; border-bottom:1px solid #edf2ee; }
+      .platform-page .platform-menu { display:inline-grid; place-items:center; }
+      .platform-hero { padding:68px 0 65px; }
+      .platform-hero-mark { display:none; }
+      .platform-section { padding:58px 0; }
+      .upcoming-card { grid-template-columns:135px minmax(0,1fr); }
+      .upcoming-image { min-height:220px; }
+    }
+    @media(max-width:600px) {
+      .platform-grid { grid-template-columns:1fr; }
+      .upcoming-card { grid-template-columns:1fr; }
+      .upcoming-image { min-height:185px; max-height:210px; }
+      .upcoming-meta { grid-template-columns:1fr 1fr; }
+      .meetings-lock-card { padding:25px 17px; }
+      .platform-footer-inner { flex-direction:column; text-align:center; }
+      .platform-hero p { font-size:14px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+    }
+
+/* Welcome Screen */
+.platform-welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+        135deg,
+        #083d2a,
+        #0d6042,
+        #16845b
+    );
+    transition: opacity .8s ease, visibility .8s ease;
+}
+
+.platform-welcome.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.welcome-content {
+    text-align: center;
+    color: #fff;
+    padding: 25px;
+    animation: welcomeAppear 1s ease both;
+}
+
+.welcome-logo {
+    width: 135px;
+    height: 135px;
+    margin: 0 auto 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 0 45px rgba(169,231,200,.12);
+}
+
+.welcome-logo img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.welcome-line {
+    width: 65px;
+    height: 3px;
+    background: #a9e7c8;
+    margin: 0 auto 20px;
+    border-radius: 10px;
+}
+
+.welcome-content h1 {
+    color: #fff;
+    font-size: clamp(25px, 5vw, 38px);
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.welcome-content p {
+    color: #b9e8d0;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin: 0 0 20px;
+}
+
+.welcome-tagline {
+    color: rgba(255,255,255,.8);
+    font-size: 13px;
+}
+
+.welcome-loader {
+    width: 35px;
+    height: 35px;
+    margin: 30px auto 0;
+    border: 3px solid rgba(255,255,255,.2);
+    border-top-color: #a9e7c8;
+    border-radius: 50%;
+    animation: welcomeSpin .8s linear infinite;
+}
+
+@keyframes welcomeSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes welcomeAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+  </style>
+</head>
+
+<body class="platform-page">
+
+<!-- Welcome Screen -->
+<div id="platformWelcome" class="platform-welcome">
+    <div class="welcome-content">
+        <div class="welcome-logo">
+            <img src="images/logo.png" alt="Al-Ashraf Organization">
+        </div>
+
+        <div class="welcome-line"></div>
+
+        <h1>منصة الأشراف الرقمية</h1>
+
+        <p>Al-Ashraf Digital Platform</p>
+
+        <span class="welcome-tagline">
+            نتعلم، نتواصل، ونصنع التغيير
+        </span>
+
+        <div class="welcome-loader"></div>
+    </div>
+</div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="منظمة الأشراف للتنمية">
+        <img src="images/logo.png" alt="شعار منظمة الأشراف للتنمية" class="brand-logo">
+        <div class="brand-name">
+          <span class="brand-name-en">Al-Ashraf Organization for Development</span>
+          <span class="brand-name-ar">منظمة الأشراف للتنمية</span>
+        </div>
+      </a>
+
+      <nav class="platform-nav-links" id="platformNav">
+        <a href="#training" data-ar="الدورات والورش" data-en="Courses & Workshops">الدورات والورش</a>
+        <a href="#meetings" data-ar="الاجتماعات" data-en="Meetings">الاجتماعات</a>
+        <a href="index.html" data-ar="الموقع الرئيسي" data-en="Main Website">الموقع الرئيسي</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="platform-lang" id="platformLang" type="button" aria-label="Switch language">EN</button>
+        <button class="platform-menu" id="platformMenu" type="button" aria-label="فتح القائمة" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="platform-hero">
+      <div class="container">
+        <div class="platform-hero-inner">
+          <div class="platform-kicker"><i class="fa-solid fa-graduation-cap"></i><span data-ar="منصة الأشراف الرقمية" data-en="AL-ASHRAF DIGITAL PLATFORM">منصة الأشراف الرقمية</span></div>
+          <h1 data-ar="نتعلم معاً،<br><span>ونصنع أثراً مستداماً</span>" data-en="Learn together,<br><span>create lasting impact</span>">نتعلم معاً،<br><span>ونصنع أثراً مستداماً</span></h1>
+          <p data-ar="مساحة رقمية تجمع الدورات التدريبية والورش والاجتماعات، وتسهّل الوصول إلى فرص التعلم والتواصل التي تقدمها منظمة الأشراف للتنمية." data-en="A digital space bringing together training courses, workshops and meetings, making it easier to access learning and connection opportunities offered by Al-Ashraf Organization for Development.">مساحة رقمية تجمع الدورات التدريبية والورش والاجتماعات، وتسهّل الوصول إلى فرص التعلم والتواصل التي تقدمها منظمة الأشراف للتنمية.</p>
+        </div>
+        <div class="platform-hero-mark" aria-hidden="true"><img src="images/logo.png" alt=""></div>
+      </div>
+    </section>
+
+    <section class="platform-section" id="training">
+      <div class="container">
+        <div class="platform-heading">
+          <div class="platform-eyebrow" data-ar="التعلم والتطوير" data-en="LEARNING & DEVELOPMENT">التعلم والتطوير</div>
+          <h2 data-ar="الدورات التدريبية والورش" data-en="Training Courses & Workshops">الدورات التدريبية والورش</h2>
+          <p data-ar="اكتشف البرامج والورش التي تقدمها المنظمة، وتعرّف على الفرص التدريبية القادمة." data-en="Explore the programs and workshops offered by the organization and discover upcoming learning opportunities.">اكتشف البرامج والورش التي تقدمها المنظمة، وتعرّف على الفرص التدريبية القادمة.</p>
+        </div>
+
+        <div class="platform-subheading">
+          <h3 data-ar="الورش القادمة قريباً" data-en="Upcoming Workshops">الورش القادمة قريباً</h3>
+          <span data-ar="مواعيد وورش قادمة" data-en="Upcoming sessions">مواعيد وورش قادمة</span>
+        </div>
+        <div class="upcoming-grid" id="upcomingWorkshops">
+          <div class="platform-empty">
+            <i class="fa-regular fa-calendar-check"></i>
+            <strong data-ar="لا توجد ورش قادمة معلنة حالياً" data-en="No upcoming workshops announced yet">لا توجد ورش قادمة معلنة حالياً</strong>
+            <p data-ar="ستظهر الورش الجديدة هنا عند نشرها من إدارة المنصة." data-en="New workshops will appear here when published by the platform team.">ستظهر الورش الجديدة هنا عند نشرها من إدارة المنصة.</p>
+          </div>
+        </div>
+
+        <div class="platform-subheading">
+          <h3 data-ar="الدورات والورش المتاحة" data-en="Available Courses & Workshops">الدورات والورش المتاحة</h3>
+          <span data-ar="محتوى تعريفي" data-en="Program highlights">محتوى تعريفي</span>
+        </div>
+        <div class="platform-grid" id="workshopCards">
+          <div class="platform-empty">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <strong data-ar="سيتم عرض البطاقات هنا" data-en="Program cards will appear here">سيتم عرض البطاقات هنا</strong>
+            <p data-ar="تظهر صورة الورشة وعنوانها ونبذتها المختصرة فقط." data-en="Each card displays only the workshop image, title and a short summary.">تظهر صورة الورشة وعنوانها ونبذتها المختصرة فقط.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform-section meetings-section" id="meetings">
+      <div class="container">
+        <div class="platform-heading">
+          <div class="platform-eyebrow" style="color:#a9e7c8" data-ar="مساحة الأعضاء" data-en="MEMBERS AREA">مساحة الأعضاء</div>
+          <h2 data-ar="الاجتماعات" data-en="Meetings">الاجتماعات</h2>
+          <p data-ar="مساحة مخصصة للاجتماعات الافتراضية الخاصة بمنظمة الأشراف للتنمية." data-en="A dedicated space for Al-Ashraf Organization for Development's virtual meetings.">مساحة مخصصة للاجتماعات الافتراضية الخاصة بمنظمة الأشراف للتنمية.</p>
+        </div>
+
+        <div class="meetings-lock-card">
+          <div class="meetings-lock-icon"><i class="fa-solid fa-lock"></i></div>
+          <h3 data-ar="الدخول للأعضاء المعتمدين فقط" data-en="Access for approved members only">الدخول للأعضاء المعتمدين فقط</h3>
+          <p data-ar="هذا القسم محمي. يجب تسجيل الدخول والتحقق من اعتماد العضوية قبل عرض الاجتماعات أو الانضمام إليها." data-en="This area is protected. Sign in and verify your approved membership before viewing or joining meetings.">هذا القسم محمي. يجب تسجيل الدخول والتحقق من اعتماد العضوية قبل عرض الاجتماعات أو الانضمام إليها.</p>
+          <a class="meetings-login-link" href="login.html"><i class="fa-solid fa-right-to-bracket"></i><span data-ar="دخول الأعضاء" data-en="Member Login">دخول الأعضاء</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="platform-footer">
+    <div class="container platform-footer-inner">
+      <span data-ar="© 2026 منظمة الأشراف للتنمية. جميع الحقوق محفوظة." data-en="© 2026 Al-Ashraf Organization for Development. All rights reserved.">© 2026 منظمة الأشراف للتنمية. جميع الحقوق محفوظة.</span>
+      <a href="index.html" data-ar="العودة إلى الموقع الرئيسي" data-en="Back to main website">العودة إلى الموقع الرئيسي</a>
+    </div>
+  </footer>
+
+  <script>
+    const platformLangButton = document.getElementById("platformLang");
+    const platformMenuButton = document.getElementById("platformMenu");
+    const platformNav = document.getElementById("platformNav");
+
+    function setPlatformLanguage(lang) {
+      const isEnglish = lang === "en";
+      document.documentElement.lang = isEnglish ? "en" : "ar";
+      document.documentElement.dir = isEnglish ? "ltr" : "rtl";
+      document.querySelectorAll("[data-ar][data-en]").forEach((element) => {
+        element.innerHTML = isEnglish ? element.dataset.en : element.dataset.ar;
+      });
+      platformLangButton.textContent = isEnglish ? "AR" : "EN";
+      platformLangButton.setAttribute("aria-label", isEnglish ? "Switch to Arabic" : "Switch to English");
+      document.title = isEnglish ? "Al-Ashraf Digital Platform | Al-Ashraf Organization" : "منصة الأشراف الرقمية | منظمة الأشراف للتنمية";
+      try { localStorage.setItem("alAshrafPlatformLanguage", lang); } catch (_) {}
+    }
+
+    platformLangButton.addEventListener("click", () => {
+      const next = document.documentElement.lang === "ar" ? "en" : "ar";
+      setPlatformLanguage(next);
+    });
+
+    platformMenuButton.addEventListener("click", () => {
+      const opened = platformNav.classList.toggle("open");
+      platformMenuButton.setAttribute("aria-expanded", String(opened));
+      platformMenuButton.innerHTML = opened ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+    });
+
+    platformNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        platformNav.classList.remove("open");
+        platformMenuButton.setAttribute("aria-expanded", "false");
+        platformMenuButton.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      });
+    });
+
+    try {
+      const savedLanguage = localStorage.getItem("alAshrafPlatformLanguage");
+      if (savedLanguage === "en") setPlatformLanguage("en");
+    } catch (_) {}
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const welcome = document.getElementById("platformWelcome");
+
+    if (!welcome) return;
+
+    setTimeout(function () {
+        welcome.classList.add("hide");
+
+        setTimeout(function () {
+            welcome.remove();
+        }, 900);
+
+    }, 2500);
+});
+
+
+  </script>
+</body>
+</html>
