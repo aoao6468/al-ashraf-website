@@ -6638,6 +6638,11 @@ function showSection(
     }
 
 
+    if (section === "platform") {
+        loadPlatformAdminData().catch(error => { console.error("Platform admin load failed", error); platformAdminNotice(error.message || "Could not load platform data."); });
+        initPlatformMeetingAdmin();
+    }
+
     if (
         section ===
         "projects"
