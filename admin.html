@@ -1606,6 +1606,19 @@
            TOAST
         ========================================= */
 
+        .platform-notice{padding:14px 17px;margin-bottom:20px;border:1px solid #f0d9a8;background:#fffaf0;color:#795b20;border-radius:13px;font-size:12px;line-height:1.8}
+        .platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .platform-form{display:grid;gap:11px}
+        .platform-form p{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:5px}
+        .platform-form label{font-size:12px;font-weight:700}
+        .platform-form input,.platform-form textarea,.platform-form select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--black);font:inherit;font-size:12px}
+        .platform-form button:disabled{opacity:.55;cursor:not-allowed}
+        .platform-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+        .platform-two>div{min-width:0;display:grid;gap:8px}
+        .platform-meetings{grid-column:1/-1}
+        .platform-list-placeholder{padding:15px;border:1px dashed var(--border);border-radius:11px;color:var(--muted);font-size:12px;line-height:1.8}
+        @media(max-width:760px){.platform-grid{grid-template-columns:1fr}.platform-meetings{grid-column:auto}.platform-two{grid-template-columns:1fr}}
+
         .toast {
 
             position: fixed;
@@ -4227,6 +4240,11 @@
                 <span>Gallery</span>
 
             </a>
+
+            <a href="#platform" onclick="showSection('platform', this)">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span data-i18n="platformTitle">Platform Management</span>
+            </a>
 <div class="nav-label" style="margin-top:25px;">
     Member Management
 </div>
@@ -5555,6 +5573,40 @@ remove project quick action                                <button
     </div>
 
 </section>
+            <!-- PLATFORM MANAGEMENT -->
+            <section id="platform-section" style="display:none;">
+                <div class="section-title"><div>
+                    <h2 data-i18n="platformTitle">Platform Management</h2>
+                    <p data-i18n="platformDescription">Manage training cards, upcoming workshops and members-only meetings.</p>
+                </div></div>
+                <div class="platform-notice"><i class="fa-solid fa-circle-info"></i> <span data-i18n="platformConnectionNotice">Interface only. Database and BigBlueButton actions will be connected in the next stage.</span></div>
+                <div class="dashboard-grid platform-grid">
+                    <div class="panel"><div class="panel-header"><div class="panel-title"><i class="fa-solid fa-images"></i><h3 data-i18n="regularCards">Training Cards</h3></div></div><div class="panel-body platform-form">
+                        <p data-i18n="regularCardsDescription">Create public cards with an image, title and short description.</p>
+                        <label for="platformCardImage" data-i18n="cardImage">Card image</label><input id="platformCardImage" type="file" accept="image/*">
+                        <label for="platformCardTitle" data-i18n="cardTitle">Card title</label><input id="platformCardTitle" type="text">
+                        <label for="platformCardDescription" data-i18n="shortDescription">Short description</label><textarea id="platformCardDescription" rows="3"></textarea>
+                        <button type="button" class="btn btn-primary" disabled><i class="fa-solid fa-floppy-disk"></i><span data-i18n="saveCard">Save card</span></button>
+                    </div></div>
+                    <div class="panel"><div class="panel-header"><div class="panel-title"><i class="fa-solid fa-calendar-days"></i><h3 data-i18n="upcomingWorkshops">Upcoming Workshops</h3></div></div><div class="panel-body platform-form">
+                        <p data-i18n="upcomingWorkshopsDescription">Create a scheduled workshop and connect its room to BigBlueButton.</p>
+                        <label for="platformWorkshopImage" data-i18n="workshopImage">Workshop image</label><input id="platformWorkshopImage" type="file" accept="image/*">
+                        <label for="platformWorkshopTitle" data-i18n="workshopTitle">Workshop title</label><input id="platformWorkshopTitle" type="text">
+                        <label for="platformWorkshopDate" data-i18n="startDate">Start date</label><input id="platformWorkshopDate" type="date">
+                        <div class="platform-two"><div><label for="platformWorkshopStart" data-i18n="startTime">Start time</label><input id="platformWorkshopStart" type="time"></div><div><label for="platformWorkshopEnd" data-i18n="endTime">End time</label><input id="platformWorkshopEnd" type="time"></div></div>
+                        <label for="platformWorkshopSpeaker" data-i18n="lecturerName">Lecturer name</label><input id="platformWorkshopSpeaker" type="text">
+                        <label for="platformWorkshopCapacity" data-i18n="participantLimit">Maximum participants</label><input id="platformWorkshopCapacity" type="number" min="1" max="50" value="50">
+                        <button type="button" class="btn btn-primary" disabled><i class="fa-solid fa-plus"></i><span data-i18n="saveWorkshop">Save workshop and create room</span></button>
+                    </div></div>
+                    <div class="panel platform-meetings"><div class="panel-header"><div class="panel-title"><i class="fa-solid fa-video"></i><h3 data-i18n="meetingManagement">Meeting Management</h3></div></div><div class="panel-body platform-form">
+                        <p data-i18n="meetingManagementDescription">Create members-only meetings, assign organizers and control member access.</p>
+                        <div class="platform-two"><div><label for="platformMeetingTitle" data-i18n="meetingTitle">Meeting title</label><input id="platformMeetingTitle" type="text"></div><div><label for="platformMeetingDate" data-i18n="meetingDate">Meeting date</label><input id="platformMeetingDate" type="date"></div><div><label for="platformMeetingTime" data-i18n="meetingTime">Start time</label><input id="platformMeetingTime" type="time"></div><div><label for="platformMeetingDuration" data-i18n="meetingDuration">Duration (minutes)</label><input id="platformMeetingDuration" type="number" min="15" step="15" value="60"></div><div><label for="platformMeetingMembers" data-i18n="allowedMembers">Allowed members</label><select id="platformMeetingMembers" multiple disabled></select></div><div><label for="platformMeetingOrganizers" data-i18n="meetingOrganizers">Meeting organizers</label><select id="platformMeetingOrganizers" multiple disabled></select></div></div>
+                        <button type="button" class="btn btn-primary" disabled><i class="fa-solid fa-video"></i><span data-i18n="createMeeting">Create meeting</span></button>
+                        <div class="platform-list-placeholder" data-i18n="meetingListPlaceholder">Scheduled and live meetings will appear here after the secure service connection is implemented.</div>
+                    </div></div>
+                </div>
+            </section>
+
             <!-- =====================================
                  SETTINGS SECTION
             ====================================== -->
@@ -6465,6 +6517,7 @@ function showSection(
     "gallery",
     "members",
     "applications",
+    "platform",
     "settings"
 ];
 
@@ -6533,6 +6586,9 @@ function showSection(
 
     applications:
         "Applications",
+
+    platform:
+        translations[document.documentElement.lang]?.platformTitle || "Platform Management",
 
     settings:
         "Settings"
@@ -11106,6 +11162,36 @@ const translations = {
         dashboard:
             "Dashboard",
 
+        platformTitle: "Platform Management",
+        platformDescription: "Manage training cards, upcoming workshops and members-only meetings.",
+        platformConnectionNotice: "This is the management interface only. Database and BigBlueButton actions will be connected in the next implementation stage.",
+        regularCards: "Training Cards",
+        regularCardsDescription: "Create public cards with an image, title and short description.",
+        cardImage: "Card image",
+        cardTitle: "Card title",
+        shortDescription: "Short description",
+        saveCard: "Save card",
+        upcomingWorkshops: "Upcoming Workshops",
+        upcomingWorkshopsDescription: "Create a scheduled workshop and connect its room to BigBlueButton.",
+        workshopImage: "Workshop image",
+        workshopTitle: "Workshop title",
+        startDate: "Start date",
+        startTime: "Start time",
+        endTime: "End time",
+        lecturerName: "Lecturer name",
+        participantLimit: "Maximum participants",
+        saveWorkshop: "Save workshop and create room",
+        meetingManagement: "Meeting Management",
+        meetingManagementDescription: "Create members-only meetings, assign organizers and control member access.",
+        meetingTitle: "Meeting title",
+        meetingDate: "Meeting date",
+        meetingTime: "Start time",
+        meetingDuration: "Duration (minutes)",
+        allowedMembers: "Allowed members",
+        meetingOrganizers: "Meeting organizers",
+        createMeeting: "Create meeting",
+        meetingListPlaceholder: "Scheduled and live meetings will appear here after the secure service connection is implemented.",
+
         manageWebsite:
             "Manage your organization website",
 
@@ -11341,6 +11427,36 @@ const translations = {
 
         dashboard:
             "لوحة التحكم",
+
+        platformTitle: "إدارة المنصة",
+        platformDescription: "إدارة بطاقات الدورات والورش القادمة والاجتماعات الخاصة بالأعضاء.",
+        platformConnectionNotice: "هذه واجهة الإدارة فقط. سيتم ربط قاعدة البيانات وخدمات BiggerBlueButton في مرحلة التنفيذ التالية.",
+        regularCards: "بطاقات الدورات والورش",
+        regularCardsDescription: "إنشاء بطاقات عامة تحتوي على صورة وعنوان ونبذة مختصرة.",
+        cardImage: "صورة البطاقة",
+        cardTitle: "عنوان البطاقة",
+        shortDescription: "نبذة مختصرة",
+        saveCard: "حفظ البطاقة",
+        upcomingWorkshops: "الورش القادمة",
+        upcomingWorkshopsDescription: "إنشاء ورشة بموعد محدد وربط غرفتها بخدمة BiggerBlueButton.",
+        workshopImage: "صورة الورشة",
+        workshopTitle: "عنوان الورشة",
+        startDate: "تاريخ البداية",
+        startTime: "وقت البداية",
+        endTime: "وقت النهاية",
+        lecturerName: "اسم المحاضر",
+        participantLimit: "الحد الأقصى للمشاركين",
+        saveWorkshop: "حفظ الورشة وإنشاء الغرفة",
+        meetingManagement: "إدارة الاجتماعات",
+        meetingManagementDescription: "إنشاء اجتماعات خاصة بالأعضاء وتحديد المنظمين والأعضاء المسموح لهم بالدخول.",
+        meetingTitle: "عنوان الاجتماع",
+        meetingDate: "تاريخ الاجتماع",
+        meetingTime: "وقت البداية",
+        meetingDuration: "المدة بالدقائق",
+        allowedMembers: "الأعضاء المسموح لهم",
+        meetingOrganizers: "منظمو الاجتماع",
+        createMeeting: "إنشاء الاجتماع",
+        meetingListPlaceholder: "ستظهر الاجتماعات المجدولة والجارية هنا بعد تنفيذ الربط الآمن بالخدمة.",
 
         manageWebsite:
             "إدارة موقع المنظمة",
