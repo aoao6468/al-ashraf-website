@@ -3095,6 +3095,17 @@ form.addEventListener(
                 profile.role === "member"
             ) {
 
+                // Return members to the protected meetings area when login began there.
+                const requestedReturn = new URLSearchParams(window.location.search).get("next");
+                if (requestedReturn === "platform.html") {
+                    localStorage.setItem("rememberEmail", emailValue);
+                    showMessage("تم تسجيل الدخول بنجاح، جارٍ إعادتك إلى الاجتماعات...", "success");
+                    setTimeout(function () {
+                        window.location.replace("platform.html#meetings");
+                    }, 500);
+                    return;
+                }
+
                 // Approved media managers use the limited media dashboard.
                 const {
                     data: canManageMedia,
