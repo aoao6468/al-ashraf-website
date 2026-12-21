@@ -14387,7 +14387,7 @@ async function platformDeleteMedia(path){if(path) await supabaseClient.storage.f
 function renderPlatformAdminLists(){
  const cards=document.getElementById("platformAdminCards"), workshops=document.getElementById("platformAdminWorkshops");
  if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><div class="platform-admin-actions"><button type="button" class="platform-edit-btn" onclick="editPlatformCard(&quot;'+x.id+'&quot;)">'+(document.documentElement.lang==="en"?"Edit":"تعديل")+'</button><button type="button" class="platform-delete-btn" onclick="deletePlatformCard(&quot;'+x.id+'&quot;)">'+(document.documentElement.lang==="en"?"Delete":"حذف")+'</button></div></div>').join("")||"<p>No cards yet.</p>";
- if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>`<div class="platform-admin-row"><img src="${platformAdminEscape(x.image_url)}" alt=""><div><strong>${platformAdminEscape(x.title)}</strong><small>${platformAdminEscape(x.workshop_date)} · ${platformAdminEscape(x.start_time)} · ${platformAdminEscape(x.lecturer_name)}</small><small>${x.bbb_created?'BBB: Connected':'BBB: Not connected'}</small></div><div class="platform-admin-actions">${x.bbb_created?'':`<button type="button" onclick="createPlatformWorkshopRoom('${platformAdminEscape(x.id)}')">Create BBB room</button>`}<button type="button" onclick="deletePlatformWorkshop('${platformAdminEscape(x.id)}')">Delete</button></div></div>`).join("")||"<p>No upcoming workshops yet.</p>";
+ if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>`<div class="platform-admin-row"><img src="${platformAdminEscape(x.image_url)}" alt=""><div><strong>${platformAdminEscape(x.title)}</strong><small>${platformAdminEscape(x.workshop_date)} · ${platformAdminEscape(x.start_time)} · ${platformAdminEscape(x.lecturer_name)}</small><small>${x.bbb_created?'BBB: Connected':'BBB: Not connected'}</small></div><div class="platform-admin-actions">${x.bbb_created?`<button type="button" class="platform-edit-btn" onclick="joinPlatformWorkshopAsModerator('${platformAdminEscape(x.id)}')">${document.documentElement.lang==="en"?"Enter as lecturer":"دخول المحاضر"}</button>`:`<button type="button" onclick="createPlatformWorkshopRoom('${platformAdminEscape(x.id)}')">Create BBB room</button>`}<button type="button" onclick="deletePlatformWorkshop('${platformAdminEscape(x.id)}')">Delete</button></div></div>`).join("")||"<p>No upcoming workshops yet.</p>";
 }
 async function loadPlatformAdminData(){
  const [a,b]=await Promise.all([
@@ -14467,6 +14467,18 @@ async function createPlatformWorkshopRoom(id){
   if(error||!data?.success)throw error||new Error(data?.error||"تعذر إنشاء غرفة BBB");
   await loadPlatformAdminData();platformAdminNotice("تم إنشاء غرفة الورشة بنجاح.");
  }catch(e){console.error("BBB room creation failed",e);platformAdminNotice(e.message||"تعذر إنشاء غرفة BBB. حاول مرة أخرى.");}
+}
+async function joinPlatformWorkshopAsModerator(id){
+ const item=platformAdminWorkshops.find(x=>x.id===id);if(!item||!item.bbb_created){platformAdminNotice("غرفة الورشة غير جاهزة.");return;}
+ const lecturerName=item.lecturer_name||"Lecturer";
+ const meetingWindow=window.open("about:blank","_blank");
+ if(!meetingWindow){platformAdminNotice("يرجى السماح بالنوافذ المنبثقة لهذا الموقع ثم المحاولة مجدداً.");return;}
+ meetingWindow.document.write("<p style='font-family:Arial;text-align:center;margin-top:15vh'>جاري الدخول إلى قاعة المحاضر...</p>");
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("bbb-join-workshop-moderator",{body:{workshopId:id,name:lecturerName}});
+  if(error||!data?.success||!data?.joinUrl)throw error||new Error(data?.error||"تعذر تجهيز رابط المحاضر.");
+  meetingWindow.location.replace(data.joinUrl);
+ }catch(e){meetingWindow.close();console.error("BBB moderator join failed",e);platformAdminNotice(e.message||"تعذر دخول المحاضر إلى القاعة.");}
 }
 async function deletePlatformWorkshop(id){
  const item=platformAdminWorkshops.find(x=>x.id===id);if(!item||!confirm("Delete this workshop?"))return;
