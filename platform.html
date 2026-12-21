@@ -558,32 +558,9 @@ async function loadPublicMeetings(){
 async function joinPublicMeeting(button){
  const id=button.dataset.meetingId;
  const feedback=document.querySelector('[data-feedback-for="'+CSS.escape(id)+'"]');
- const {data:{session}}=await platformDb.auth.getSession();
- if(!session){
-  window.location.href="login.html?next=meeting&meetingId="+encodeURIComponent(id);
-  return;
- }
- const name=(session.user.user_metadata?.full_name_ar||session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Member").toString().slice(0,80);
- button.disabled=true;
- if(feedback)feedback.textContent=document.documentElement.lang==="ar"?"جارٍ التحقق من صلاحيتك وفتح الاجتماع…":"Verifying access and opening meeting…";
- try{
-  const {data,error}=await platformDb.functions.invoke("bbb-join-meeting",{body:{meetingId:id,name}});
-  if(error||!data?.success||!data?.joinUrl){
-   let reason=data?.error||error?.message||"Could not join meeting";
-   const status=error?.context?.status;
-   if(status===403){
-    if(feedback)feedback.textContent="نأسف لك، أنت لست عضواً من ضمن الأعضاء المسموح لهم بدخول الاجتماع. نشكرك لتفهمك.";
-    return;
-   }
-   throw new Error(reason);
-  }
-  window.location.assign(data.joinUrl);
- }catch(e){
-  console.error("Public meeting join failed",e);
-  if(feedback)feedback.textContent=e.message||"تعذر الدخول إلى الاجتماع. حاول مجدداً.";
- }finally{
-  button.disabled=false;
- }
+ // Always require credentials again for every meeting join attempt, even if a Supabase session exists.
+ const returnUrl="login.html?next=meeting&meetingId="+encodeURIComponent(id);
+ window.location.assign(returnUrl);
 }
 document.getElementById("platformMeetingsRefresh")?.addEventListener("click",loadPublicMeetings);
 document.addEventListener("DOMContentLoaded",loadPublicMeetings);
