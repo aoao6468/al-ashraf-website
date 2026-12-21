@@ -98,6 +98,16 @@
     .countdown { margin-top:15px; padding:10px 12px; border-radius:11px; background:#f0f8f3; color:#0d6042; font-size:12px; font-weight:800; display:flex; align-items:center; gap:8px; }
     .countdown strong { font-variant-numeric:tabular-nums; }
 
+    .workshop-join-form { margin-top:18px; padding:15px; border:1px solid #dcebe2; border-radius:14px; background:#f7fbf8; }
+    .workshop-join-form label { display:block; color:#315444; font-size:12px; font-weight:800; margin-bottom:8px; }
+    .workshop-join-controls { display:flex; gap:9px; }
+    .workshop-join-controls input { flex:1; min-width:0; height:44px; padding:0 12px; border:1px solid #cfe1d5; border-radius:9px; background:#fff; color:#173b2a; font:inherit; font-size:13px; }
+    .workshop-join-controls button { flex:0 0 auto; min-height:44px; padding:0 15px; border:0; border-radius:9px; background:#0d6042; color:#fff; font:inherit; font-size:12px; font-weight:800; cursor:pointer; transition:.2s; }
+    .workshop-join-controls button:hover { background:#083d2a; transform:translateY(-1px); }
+    .workshop-join-controls button:disabled { opacity:.65; cursor:wait; transform:none; }
+    .workshop-join-status { min-height:0; margin:7px 0 0; color:#a13b32; font-size:12px; }
+    .workshop-not-ready { margin-top:15px; padding:11px; border-radius:10px; background:#f2f7f3; color:#63756a; font-size:12px; text-align:center; }
+    @media(max-width:480px) { .workshop-join-controls { flex-direction:column; } .workshop-join-controls button { width:100%; } }
     .platform-empty { grid-column:1/-1; padding:35px 22px; border:1px dashed #c8ded1; border-radius:16px; background:rgba(255,255,255,.72); text-align:center; color:#718078; }
     .platform-empty i { display:block; font-size:27px; color:#16845b; margin-bottom:11px; }
     .platform-empty strong { display:block; color:#315444; font-size:15px; margin-bottom:5px; }
@@ -454,18 +464,32 @@ async function loadPublicPlatform() {
  try {
   const [cardsResult, workshopsResult]=await Promise.all([
    platformDb.from("platform_cards").select("id,title,description,image_url,display_order").eq("is_visible",true).order("display_order").order("created_at",{ascending:false}),
-   platformDb.from("platform_workshops").select("id,title,image_url,workshop_date,start_time,end_time,lecturer_name,max_participants").eq("is_visible",true).gte("workshop_date",new Date().toISOString().slice(0,10)).order("workshop_date").order("start_time")
+   platformDb.from("platform_workshops").select("id,title,image_url,workshop_date,start_time,end_time,lecturer_name,max_participants,bbb_created").eq("is_visible",true).gte("workshop_date",new Date().toISOString().slice(0,10)).order("workshop_date").order("start_time")
   ]);
   if(cardsResult.error) throw cardsResult.error;
   if(workshopsResult.error) throw workshopsResult.error;
   cardsBox.innerHTML=cardsResult.data.length ? cardsResult.data.map(x=>'<article class="platform-card"><div class="platform-card-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-solid fa-image"></i>')+'</div><div class="platform-card-body"><h4>'+platformText(x.title)+'</h4><p>'+platformText(x.description)+'</p></div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No cards published yet":"لا توجد بطاقات منشورة حالياً","fa-solid fa-chalkboard-user");
-  workshopsBox.innerHTML=workshopsResult.data.length ? workshopsResult.data.map(x=>'<article class="upcoming-card"><div class="upcoming-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-regular fa-calendar-check"></i>')+'</div><div class="upcoming-content"><h4>'+platformText(x.title)+'</h4><div class="upcoming-meta"><div><i class="fa-regular fa-calendar"></i>'+platformText(x.workshop_date)+'</div><div><i class="fa-regular fa-clock"></i>'+platformText(x.start_time.slice(0,5))+' – '+platformText(x.end_time.slice(0,5))+'</div><div><i class="fa-solid fa-user-tie"></i>'+platformText(x.lecturer_name)+'</div><div><i class="fa-solid fa-users"></i>'+platformText(x.max_participants)+'</div></div><div class="countdown"><i class="fa-solid fa-hourglass-half"></i><strong data-workshop-date="'+platformText(x.workshop_date)+'T'+platformText(x.start_time)+'">—</strong></div></div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No upcoming workshops yet":"لا توجد ورش قادمة حالياً","fa-regular fa-calendar-check");
+  workshopsBox.innerHTML=workshopsResult.data.length ? workshopsResult.data.map(x=>'<article class="upcoming-card"><div class="upcoming-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-regular fa-calendar-check"></i>')+'</div><div class="upcoming-content"><h4>'+platformText(x.title)+'</h4><div class="upcoming-meta"><div><i class="fa-regular fa-calendar"></i>'+platformText(x.workshop_date)+'</div><div><i class="fa-regular fa-clock"></i>'+platformText(x.start_time.slice(0,5))+' – '+platformText(x.end_time.slice(0,5))+'</div><div><i class="fa-solid fa-user-tie"></i>'+platformText(x.lecturer_name)+'</div><div><i class="fa-solid fa-users"></i>'+platformText(x.max_participants)+'</div></div><div class="countdown"><i class="fa-solid fa-hourglass-half"></i><strong data-workshop-date="'+platformText(x.workshop_date)+'T'+platformText(x.start_time)+'">—</strong></div>'+(x.bbb_created?'<form class="workshop-join-form" data-workshop-id="'+platformText(x.id)+'"><label>'+ (document.documentElement.lang==="en"?"Your name":"اسمك") +'</label><div class="workshop-join-controls"><input name="participantName" type="text" minlength="2" maxlength="80" autocomplete="name" required placeholder="'+(document.documentElement.lang==="en"?"Enter your name":"أدخل اسمك")+'"><button type="submit"><i class="fa-solid fa-video"></i> '+(document.documentElement.lang==="en"?"Join workshop":"انضم إلى الورشة")+'</button></div><p class="workshop-join-status" aria-live="polite"></p></form>':'<div class="workshop-not-ready">'+(document.documentElement.lang==="en"?"Online room is being prepared":"يجري تجهيز قاعة الورشة")+'</div>')+'</div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No upcoming workshops yet":"لا توجد ورش قادمة حالياً","fa-regular fa-calendar-check");
+  workshopsBox.querySelectorAll(".workshop-join-form").forEach(form=>form.addEventListener("submit",event=>{event.preventDefault();handleWorkshopJoin(form);}));
   updatePlatformCountdowns();
  } catch(error) {
   console.error("Platform content load failed",error);
   cardsBox.innerHTML=platformEmpty("تعذر تحميل البطاقات حالياً","fa-solid fa-triangle-exclamation");
   workshopsBox.innerHTML=platformEmpty("تعذر تحميل الورش حالياً","fa-solid fa-triangle-exclamation");
  }
+}
+async function handleWorkshopJoin(form){
+ const input=form.elements.namedItem("participantName"),button=form.querySelector('button[type="submit"]'),status=form.querySelector(".workshop-join-status");
+ const name=String(input.value||"").trim().replace(/\\s+/g," ");
+ if(name.length<2||name.length>80){status.textContent=document.documentElement.lang==="en"?"Enter a valid name (2–80 characters).":"أدخل اسماً صحيحاً من حرفين إلى 80 حرفاً.";input.focus();return;}
+ button.disabled=true;status.textContent=document.documentElement.lang==="en"?"Connecting to the workshop…":"جارٍ تجهيز دخولك إلى الورشة…";
+ try{
+  const response=await fetch(PLATFORM_SUPABASE_URL+"/functions/v1/bbb-join-workshop",{method:"POST",headers:{"Content-Type":"application/json","apikey":PLATFORM_SUPABASE_KEY},body:JSON.stringify({workshopId:form.dataset.workshopId,name})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success||!result.joinUrl)throw new Error(result.error||"تعذر الدخول إلى الورشة.");
+  status.textContent=document.documentElement.lang==="en"?"Opening the workshop…":"جارٍ فتح قاعة الورشة…";
+  window.location.assign(result.joinUrl);
+ }catch(error){status.textContent=error.message|| (document.documentElement.lang==="en"?"Unable to join. Please try again.":"تعذر الدخول، حاول مرة أخرى.");button.disabled=false;}
 }
 function updatePlatformCountdowns(){
  document.querySelectorAll("[data-workshop-date]").forEach(el=>{
