@@ -14387,7 +14387,7 @@ async function platformDeleteMedia(path){if(path) await supabaseClient.storage.f
 function renderPlatformAdminLists(){
  const cards=document.getElementById("platformAdminCards"), workshops=document.getElementById("platformAdminWorkshops");
  if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><div class="platform-admin-actions"><button type="button" class="platform-edit-btn" onclick="editPlatformCard(&quot;'+x.id+'&quot;)">'+(document.documentElement.lang==="en"?"Edit":"تعديل")+'</button><button type="button" class="platform-delete-btn" onclick="deletePlatformCard(&quot;'+x.id+'&quot;)">'+(document.documentElement.lang==="en"?"Delete":"حذف")+'</button></div></div>').join("")||"<p>No cards yet.</p>";
- if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.workshop_date)+' · '+platformAdminEscape(x.start_time)+' · '+platformAdminEscape(x.lecturer_name)+'</small></div><button type="button" onclick="deletePlatformWorkshop(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No upcoming workshops yet.</p>";
+ if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.workshop_date)+' · '+platformAdminEscape(x.start_time)+' · '+platformAdminEscape(x.lecturer_name)+'</small><small>'+(x.bbb_created?'BBB: Connected':'BBB: Not connected')+'</small></div><div class="platform-admin-actions">'+(x.bbb_created?'':'<button type="button" onclick="createPlatformWorkshopRoom(\\''+x.id+'\\')">Create BBB room</button>')+'<button type="button" onclick="deletePlatformWorkshop(\\''+x.id+'\\')">Delete</button></div></div>').join("")||"<p>No upcoming workshops yet.</p>";
 }
 async function loadPlatformAdminData(){
  const [a,b]=await Promise.all([
@@ -14416,11 +14416,15 @@ async function savePlatformWorkshop(){
  button.disabled=true;let uploaded=null;
  try{
   uploaded=await platformUploadImage(file,"workshops");
-  const {error}=await supabaseClient.from("platform_workshops").insert({title,workshop_date:date,start_time:start,end_time:end,lecturer_name:lecturer,max_participants:capacity,image_url:uploaded.url,storage_path:uploaded.path});
+  const {data:createdWorkshop,error}=await supabaseClient.from("platform_workshops").insert({title,workshop_date:date,start_time:start,end_time:end,lecturer_name:lecturer,max_participants:capacity,image_url:uploaded.url,storage_path:uploaded.path}).select("id").single();
   if(error) throw error;
   ["platformWorkshopTitle","platformWorkshopDate","platformWorkshopStart","platformWorkshopEnd","platformWorkshopSpeaker","platformWorkshopImage"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("platformWorkshopCapacity").value="50";
-  await loadPlatformAdminData();platformAdminNotice("Workshop saved. BBB room creation is not yet connected.");
+  await loadPlatformAdminData();
+  const {data:roomResult,error:roomError}=await supabaseClient.functions.invoke("bbb-create-workshop",{body:{workshopId:createdWorkshop.id}});
+  if(roomError||!roomResult?.success){console.error("BBB room creation failed",roomError||roomResult);platformAdminNotice("تم حفظ الورشة، لكن تعذر إنشاء غرفة BBB. يمكنك إعادة المحاولة من قائمة الورش.");}
+  else platformAdminNotice("تم حفظ الورشة وإنشاء غرفة BBB بنجاح.");
+  await loadPlatformAdminData();
  }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save workshop.");}
  finally{button.disabled=false;}
 }
@@ -14454,6 +14458,15 @@ async function deletePlatformCard(id){
  const item=platformAdminCards.find(x=>x.id===id);if(!item||!confirm("Delete this card?"))return;
  const {error}=await supabaseClient.from("platform_cards").delete().eq("id",id);if(error){platformAdminNotice(error.message);return;}
  await platformDeleteMedia(item.storage_path);await loadPlatformAdminData();platformAdminNotice("Card deleted.");
+}
+async function createPlatformWorkshopRoom(id){
+ const item=platformAdminWorkshops.find(x=>x.id===id);if(!item)return;
+ if(item.bbb_created){platformAdminNotice("غرفة BBB موجودة بالفعل.");return;}
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("bbb-create-workshop",{body:{workshopId:id}});
+  if(error||!data?.success)throw error||new Error(data?.error||"تعذر إنشاء غرفة BBB");
+  await loadPlatformAdminData();platformAdminNotice("تم إنشاء غرفة الورشة بنجاح.");
+ }catch(e){console.error("BBB room creation failed",e);platformAdminNotice(e.message||"تعذر إنشاء غرفة BBB. حاول مرة أخرى.");}
 }
 async function deletePlatformWorkshop(id){
  const item=platformAdminWorkshops.find(x=>x.id===id);if(!item||!confirm("Delete this workshop?"))return;
