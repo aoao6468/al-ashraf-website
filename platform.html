@@ -123,6 +123,7 @@
     .meetings-login-link { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:47px; padding:0 22px; border-radius:10px; background:#a9e7c8; color:#083d2a; font-size:13px; font-weight:800; transition:.25s; }
     .meetings-login-link:hover { transform:translateY(-2px); background:#fff; }
 
+    .platform-member-meetings{max-width:900px;margin:0 auto}.platform-member-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}.platform-member-head h3{color:#fff;font-size:20px;margin-bottom:5px}.platform-member-head p{color:rgba(255,255,255,.72);font-size:12px}.platform-member-head button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:10px 15px;font:inherit;font-size:12px;font-weight:700}.platform-member-list{display:grid;gap:12px}.platform-member-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 19px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:rgba(255,255,255,.08);text-align:start}.platform-member-row h4{color:#fff;font-size:15px;margin-bottom:7px}.platform-member-row p{color:rgba(255,255,255,.7);font-size:11px;line-height:1.8}.platform-member-row button{flex:0 0 auto;border:0;border-radius:9px;padding:11px 16px;background:#a9e7c8;color:#083d2a;font:inherit;font-size:12px;font-weight:800}.platform-member-row button:disabled{opacity:.55;cursor:not-allowed}.platform-member-empty{padding:23px;border:1px dashed rgba(255,255,255,.25);border-radius:14px;color:rgba(255,255,255,.78);font-size:13px;text-align:center}.platform-member-error{color:#ffd2d2}@media(max-width:600px){.platform-member-head,.platform-member-row{align-items:stretch;flex-direction:column}.platform-member-row button{width:100%}}
     .platform-footer { padding:24px 0; background:#062f21; color:rgba(255,255,255,.75); }
     .platform-footer-inner { display:flex; align-items:center; justify-content:space-between; gap:18px; font-size:12px; }
     .platform-footer a { color:#a9e7c8; font-weight:700; }
@@ -372,11 +373,15 @@
           <p data-ar="مساحة مخصصة للاجتماعات الافتراضية الخاصة بمنظمة الأشراف للتنمية." data-en="A dedicated space for Al-Ashraf Organization for Development's virtual meetings.">مساحة مخصصة للاجتماعات الافتراضية الخاصة بمنظمة الأشراف للتنمية.</p>
         </div>
 
-        <div class="meetings-lock-card">
+        <div class="meetings-lock-card" id="platformMeetingsGate">
           <div class="meetings-lock-icon"><i class="fa-solid fa-lock"></i></div>
           <h3 data-ar="الدخول للأعضاء المعتمدين فقط" data-en="Access for approved members only">الدخول للأعضاء المعتمدين فقط</h3>
           <p data-ar="هذا القسم محمي. يجب تسجيل الدخول والتحقق من اعتماد العضوية قبل عرض الاجتماعات أو الانضمام إليها." data-en="This area is protected. Sign in and verify your approved membership before viewing or joining meetings.">هذا القسم محمي. يجب تسجيل الدخول والتحقق من اعتماد العضوية قبل عرض الاجتماعات أو الانضمام إليها.</p>
           <a class="meetings-login-link" href="login.html"><i class="fa-solid fa-right-to-bracket"></i><span data-ar="دخول الأعضاء" data-en="Member Login">دخول الأعضاء</span></a>
+        </div>
+        <div id="platformMeetingsMember" class="platform-member-meetings" hidden>
+          <div class="platform-member-head"><div><h3 data-ar="اجتماعات المنظمة" data-en="Organization Meetings">اجتماعات المنظمة</h3><p data-ar="تظهر هنا الاجتماعات المسموح لك بحضورها." data-en="Meetings you are authorized to attend appear here.">تظهر هنا الاجتماعات المسموح لك بحضورها.</p></div><button id="platformMeetingsRefresh" type="button" data-ar="تحديث" data-en="Refresh">تحديث</button></div>
+          <div id="platformMeetingsList" class="platform-member-list" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -518,6 +523,39 @@ function startPlatformCountdown(){
 }
 document.addEventListener("DOMContentLoaded",loadPublicPlatform);
 
+
+async function loadMemberMeetings(){
+ const gate=document.getElementById("platformMeetingsGate"),panel=document.getElementById("platformMeetingsMember"),list=document.getElementById("platformMeetingsList");
+ const {data:{session}}=await platformDb.auth.getSession();
+ if(!session){gate.hidden=false;panel.hidden=true;return;}
+ const profileResult=await platformDb.from("profiles").select("status,role").eq("user_id",session.user.id).maybeSingle();
+ if(profileResult.error||!profileResult.data||profileResult.data.status!=="approved"){gate.hidden=false;panel.hidden=true;return;}
+ gate.hidden=true;panel.hidden=false;list.innerHTML=platformEmpty(document.documentElement.lang==="en"?"Loading meetings…":"جارٍ تحميل الاجتماعات…","fa-solid fa-spinner");
+ try{
+  const {data,error}=await platformDb.functions.invoke("bbb-list-meetings",{body:{}});
+  if(error||!data?.success)throw error||new Error(data?.error||"Could not load meetings");
+  const meetings=data.meetings||[],ar=document.documentElement.lang==="ar";
+  list.innerHTML=meetings.length?meetings.map(m=>{
+   const status=m.status==="cancelled"?(ar?"ملغي":"Cancelled"):m.status==="completed"?(ar?"منتهي":"Completed"):m.is_running?(ar?"جارٍ الآن":"Live"):(ar?"مجدول":"Scheduled");
+   const date=new Date(m.scheduled_at).toLocaleString(ar?"ar":"en",{dateStyle:"medium",timeStyle:"short"});
+   const canJoin=m.status==="scheduled"&&m.bbb_created&&(m.is_running||Date.now()>=new Date(m.scheduled_at).getTime()-15*60000)&&Date.now()<=new Date(m.scheduled_at).getTime()+m.duration_minutes*60000;
+   return '<article class="platform-member-row"><div><h4>'+platformText(m.title)+'</h4><p>'+platformText(date)+' · '+platformText(m.duration_minutes)+' '+(ar?"دقيقة":"min")+' · '+platformText(status)+'</p></div>'+(canJoin?'<button type="button" data-meeting-id="'+platformText(m.id)+'">'+(m.my_role==="organizer"?(ar?"دخول كمنظم":"Join as organizer"):(ar?"انضمام للاجتماع":"Join meeting"))+'</button>':'<button type="button" disabled>'+(m.status==="scheduled"&&!m.bbb_created?(ar?"الغرفة قيد التجهيز":"Room being prepared"):(ar?"غير متاح حالياً":"Not available"))+'</button>')+'</article>';
+  }).join(""): '<div class="platform-member-empty">'+(ar?"لا توجد اجتماعات متاحة لحسابك حالياً.":"No meetings are currently available for your account.")+'</div>';
+  list.querySelectorAll("button[data-meeting-id]").forEach(button=>button.addEventListener("click",()=>joinPlatformMemberMeeting(button)));
+ }catch(e){console.error("Member meetings load failed",e);list.innerHTML='<div class="platform-member-empty platform-member-error">'+(document.documentElement.lang==="ar"?"تعذر تحميل الاجتماعات. يرجى المحاولة مجدداً.":"Could not load meetings. Please try again.")+'</div>';}
+}
+async function joinPlatformMemberMeeting(button){
+ const id=button.dataset.meetingId,{data:{session}}=await platformDb.auth.getSession();if(!session){location.href="login.html";return;}
+ const name=(session.user.user_metadata?.full_name||session.user.email?.split("@")[0]||"Member").toString().slice(0,80);
+ const meetingWindow=window.open("about:blank","_blank");if(!meetingWindow){alert(document.documentElement.lang==="ar"?"اسمح بالنوافذ المنبثقة ثم حاول مجدداً.":"Allow pop-ups and try again.");return;}
+ meetingWindow.document.write("<p style='font-family:Arial;text-align:center;margin-top:15vh'>Connecting to meeting…</p>");
+ button.disabled=true;
+ try{const {data,error}=await platformDb.functions.invoke("bbb-join-meeting",{body:{meetingId:id,name}});if(error||!data?.success||!data?.joinUrl)throw error||new Error(data?.error||"Could not join meeting");meetingWindow.location.replace(data.joinUrl);}
+ catch(e){meetingWindow.close();alert(e.message||"Could not join meeting.");}
+ finally{button.disabled=false;}
+}
+document.getElementById("platformMeetingsRefresh")?.addEventListener("click",loadMemberMeetings);
+document.addEventListener("DOMContentLoaded",()=>{loadMemberMeetings();});
 </script>
 </body>
 </html>
