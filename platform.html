@@ -538,7 +538,7 @@ async function loadMemberMeetings(){
   list.innerHTML=meetings.length?meetings.map(m=>{
    const status=m.status==="cancelled"?(ar?"ملغي":"Cancelled"):m.status==="completed"?(ar?"منتهي":"Completed"):m.is_running?(ar?"جارٍ الآن":"Live"):(ar?"مجدول":"Scheduled");
    const date=new Date(m.scheduled_at).toLocaleString(ar?"ar":"en",{dateStyle:"medium",timeStyle:"short"});
-   const canJoin=m.status==="scheduled"&&m.bbb_created&&(m.is_running||Date.now()>=new Date(m.scheduled_at).getTime()-15*60000)&&Date.now()<=new Date(m.scheduled_at).getTime()+m.duration_minutes*60000;
+   const canJoin=(m.status==="scheduled"||m.status==="running")&&m.bbb_created&&Date.now()>=new Date(m.scheduled_at).getTime()-15*60000&&Date.now()<=new Date(m.scheduled_at).getTime()+m.duration_minutes*60000;
    return '<article class="platform-member-row"><div><h4>'+platformText(m.title)+'</h4><p>'+platformText(date)+' · '+platformText(m.duration_minutes)+' '+(ar?"دقيقة":"min")+' · '+platformText(status)+'</p></div>'+(canJoin?'<button type="button" data-meeting-id="'+platformText(m.id)+'">'+(m.my_role==="organizer"?(ar?"دخول كمنظم":"Join as organizer"):(ar?"انضمام للاجتماع":"Join meeting"))+'</button>':'<button type="button" disabled>'+(m.status==="scheduled"&&!m.bbb_created?(ar?"الغرفة قيد التجهيز":"Room being prepared"):(ar?"غير متاح حالياً":"Not available"))+'</button>')+'</article>';
   }).join(""): '<div class="platform-member-empty">'+(ar?"لا توجد اجتماعات متاحة لحسابك حالياً.":"No meetings are currently available for your account.")+'</div>';
   list.querySelectorAll("button[data-meeting-id]").forEach(button=>button.addEventListener("click",()=>joinPlatformMemberMeeting(button)));
