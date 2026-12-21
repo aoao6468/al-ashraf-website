@@ -4199,7 +4199,7 @@
 
         <nav class="sidebar-nav">
 
-            <div class="nav-label">
+            <div class="nav-label" data-i18n="navDashboardGroup">
                 Dashboard
             </div>
 
@@ -4210,12 +4210,12 @@
 
                 <i class="fa-solid fa-chart-pie"></i>
 
-                <span>Dashboard</span>
+                <span data-i18n="navDashboard">Dashboard</span>
 
             </a>
 
 
-            <div class="nav-label" style="margin-top:25px;">
+            <div class="nav-label" style="margin-top:25px;" data-i18n="navWebsiteGroup">
                 Website Management
             </div>
 
@@ -4225,7 +4225,7 @@
 
                 <i class="fa-solid fa-images"></i>
 
-                <span>Images</span>
+                <span data-i18n="navImages">Images</span>
 
             </a>
 
@@ -4235,7 +4235,7 @@
 
                 <i class="fa-solid fa-diagram-project"></i>
 
-                <span>Projects</span>
+                <span data-i18n="navProjects">Projects</span>
 
             </a>
 
@@ -4245,7 +4245,7 @@
 
                 <i class="fa-solid fa-photo-film"></i>
 
-                <span>Gallery</span>
+                <span data-i18n="navGallery">Gallery</span>
 
             </a>
 
@@ -4253,7 +4253,7 @@
                 <i class="fa-solid fa-chalkboard-user"></i>
                 <span data-i18n="platformTitle">Platform Management</span>
             </a>
-<div class="nav-label" style="margin-top:25px;">
+<div class="nav-label" style="margin-top:25px;" data-i18n="navMembersGroup">
     Member Management
 </div>
 
@@ -4263,17 +4263,17 @@
 
     <i class="fa-solid fa-users"></i>
 
-    <span>Members</span>
+    <span data-i18n="navMembers">Members</span>
 
 </a>
  <a
     href="#applications"
     onclick="showSection('applications', this); setTimeout(() => loadVolunteerApplications(), 100); return false;">
     <i class="fa-solid fa-file-signature"></i>
-    <span>Applications</span>
+    <span data-i18n="navApplications">Applications</span>
 </a>
 
-            <div class="nav-label" style="margin-top:25px;">
+            <div class="nav-label" style="margin-top:25px;" data-i18n="navSettingsGroup">
                 Settings
             </div>
 
@@ -4283,7 +4283,7 @@
 
                 <i class="fa-solid fa-gear"></i>
 
-                <span>Settings</span>
+                <span data-i18n="navSettings">Settings</span>
 
             </a>
 
@@ -4294,7 +4294,7 @@
     onclick="logoutAdmin()"
 >
     <i class="fa-solid fa-right-from-bracket"></i>
-    <span>تسجيل الخروج</span>
+    <span data-i18n="navLogout">تسجيل الخروج</span>
 </button>
 
         <div class="sidebar-footer">
@@ -11173,6 +11173,19 @@ const translations = {
 
     en: {
 
+        navDashboardGroup: "Dashboard",
+        navDashboard: "Dashboard",
+        navWebsiteGroup: "Website Management",
+        navImages: "Images",
+        navProjects: "Projects",
+        navGallery: "Gallery",
+        navMembersGroup: "Member Management",
+        navMembers: "Members",
+        navApplications: "Applications",
+        navSettingsGroup: "Settings",
+        navSettings: "Settings",
+        navLogout: "Log out",
+
         dashboard:
             "Dashboard",
 
@@ -11441,6 +11454,19 @@ const translations = {
 
 
     ar: {
+
+        navDashboardGroup: "لوحة التحكم",
+        navDashboard: "لوحة التحكم",
+        navWebsiteGroup: "إدارة الموقع",
+        navImages: "الصور",
+        navProjects: "المشاريع",
+        navGallery: "المعرض",
+        navMembersGroup: "إدارة الأعضاء",
+        navMembers: "الأعضاء",
+        navApplications: "الطلبات",
+        navSettingsGroup: "الإعدادات",
+        navSettings: "الإعدادات",
+        navLogout: "تسجيل الخروج",
 
         dashboard:
             "لوحة التحكم",
