@@ -3360,6 +3360,10 @@
 
 .platform-admin-list{display:grid;gap:10px;margin-top:18px}.platform-admin-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #e3ece6;border-radius:12px;background:#fbfdfb;min-width:0}.platform-admin-row img{width:76px;height:62px;object-fit:cover;object-position:center;border-radius:8px;flex:0 0 76px}.platform-admin-row>div{flex:1;min-width:0}.platform-admin-row strong,.platform-admin-row small{display:block;overflow-wrap:anywhere}.platform-admin-row small{font-size:12px;color:#6b7b72;margin-top:4px}.platform-admin-row button{border:0;border-radius:8px;padding:8px 11px;background:#fff0f0;color:#a52b2b;cursor:pointer}
 
+
+.platform-admin-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.platform-admin-row .platform-admin-actions button{font-weight:700}.platform-admin-row .platform-edit-btn{background:#e8f5ef;color:#0d6042}.platform-admin-row .platform-delete-btn{background:#fff0f0;color:#a52b2b}
+.platform-edit-overlay{position:fixed;inset:0;z-index:99999;background:rgba(5,31,21,.58);display:grid;place-items:center;padding:18px;backdrop-filter:blur(4px)}.platform-edit-dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #dcebe2;border-radius:20px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.24);display:grid;gap:15px;color:#083d2a}.platform-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.platform-edit-heading h3{margin:0;font-size:19px;color:#083d2a}.platform-edit-close{border:0;background:#edf6f0;color:#0d6042;border-radius:50%;width:34px;height:34px;font-size:24px;cursor:pointer}.platform-edit-dialog label{display:grid;gap:7px;font-weight:700;font-size:13px}.platform-edit-dialog input,.platform-edit-dialog textarea{width:100%;border:1px solid #d5e5db;border-radius:10px;padding:11px;background:#fbfdfb;color:#173d2c;font:inherit;min-width:0}.platform-edit-preview{height:150px;background:#f1f8f3;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:8px}.platform-edit-preview img{max-width:100%;max-height:100%;object-fit:contain}.platform-edit-hint{margin:0;color:#6b7b72;font-size:12px}.platform-edit-actions{display:flex;justify-content:flex-end;gap:9px}.platform-edit-actions button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}.platform-edit-cancel{background:#edf3ef;color:#456052}.platform-edit-save{background:#0d6042;color:#fff}.platform-edit-save:disabled{opacity:.6;cursor:wait}
+
 </style>
 <style>
 
@@ -14382,7 +14386,7 @@ async function platformUploadImage(file,folder){
 async function platformDeleteMedia(path){if(path) await supabaseClient.storage.from(PLATFORM_BUCKET).remove([path]);}
 function renderPlatformAdminLists(){
  const cards=document.getElementById("platformAdminCards"), workshops=document.getElementById("platformAdminWorkshops");
- if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><button type="button" onclick="deletePlatformCard(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No cards yet.</p>";
+ if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><div class="platform-admin-actions"><button type="button" class="platform-edit-btn" onclick="editPlatformCard(\\''+x.id+'\\')">'+(document.documentElement.lang==="en"?"Edit":"تعديل")+'</button><button type="button" class="platform-delete-btn" onclick="deletePlatformCard(\\''+x.id+'\\')">'+(document.documentElement.lang==="en"?"Delete":"حذف")+'</button></div></div>').join("")||"<p>No cards yet.</p>";
  if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.workshop_date)+' · '+platformAdminEscape(x.start_time)+' · '+platformAdminEscape(x.lecturer_name)+'</small></div><button type="button" onclick="deletePlatformWorkshop(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No upcoming workshops yet.</p>";
 }
 async function loadPlatformAdminData(){
@@ -14419,6 +14423,32 @@ async function savePlatformWorkshop(){
   await loadPlatformAdminData();platformAdminNotice("Workshop saved. BBB room creation is not yet connected.");
  }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save workshop.");}
  finally{button.disabled=false;}
+}
+
+async function editPlatformCard(id){
+ const item=platformAdminCards.find(x=>x.id===id);if(!item)return;
+ const en=document.documentElement.lang==="en";
+ document.getElementById("platformCardEditModal")?.remove();
+ const modal=document.createElement("div");modal.id="platformCardEditModal";modal.className="platform-edit-overlay";
+ modal.innerHTML='<form class="platform-edit-dialog"><div class="platform-edit-heading"><h3>'+(en?"Edit training card":"تعديل بطاقة الدورة / الورشة")+'</h3><button type="button" class="platform-edit-close" aria-label="Close">×</button></div><label>'+(en?"Title":"عنوان البطاقة")+'<input name="title" maxlength="180" required></label><label>'+(en?"Short description":"نبذة مختصرة")+'<textarea name="description" maxlength="1200" rows="4"></textarea></label><label>'+(en?"Replace image (optional)":"تغيير الصورة (اختياري)")+'<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="platform-edit-preview"><img alt=""></div><p class="platform-edit-hint">'+(en?"Leave the image empty to keep the current one.":"اترك الصورة دون اختيار للاحتفاظ بالصورة الحالية.")+'</p><div class="platform-edit-actions"><button type="button" class="platform-edit-cancel">'+(en?"Cancel":"إلغاء")+'</button><button type="submit" class="platform-edit-save">'+(en?"Save changes":"حفظ التعديلات")+'</button></div></form>';
+ document.body.appendChild(modal);
+ const form=modal.querySelector("form"),title=form.elements.title,description=form.elements.description,file=form.elements.image,preview=modal.querySelector(".platform-edit-preview img"),save=modal.querySelector(".platform-edit-save");
+ title.value=item.title;description.value=item.description||"";preview.src=item.image_url;
+ const close=()=>modal.remove();
+ modal.querySelector(".platform-edit-close").onclick=close;modal.querySelector(".platform-edit-cancel").onclick=close;modal.addEventListener("click",e=>{if(e.target===modal)close();});
+ form.onsubmit=async e=>{
+  e.preventDefault();const nextTitle=title.value.trim(),nextDescription=description.value.trim();
+  if(!nextTitle){platformAdminNotice(en?"Enter a title.":"يرجى إدخال عنوان البطاقة.");return;}
+  save.disabled=true;save.textContent=en?"Saving...":"جارٍ الحفظ...";let uploaded=null;
+  try{
+   const patch={title:nextTitle,description:nextDescription};
+   if(file.files[0]){uploaded=await platformUploadImage(file.files[0],"cards");patch.image_url=uploaded.url;patch.storage_path=uploaded.path;}
+   const {error}=await supabaseClient.from("platform_cards").update(patch).eq("id",id);if(error)throw error;
+   if(uploaded&&item.storage_path)await platformDeleteMedia(item.storage_path);
+   close();await loadPlatformAdminData();platformAdminNotice(en?"Card updated successfully.":"تم تحديث البطاقة بنجاح.");
+  }catch(error){if(uploaded)await platformDeleteMedia(uploaded.path);console.error(error);platformAdminNotice(error.message||(en?"Could not update card.":"تعذر تحديث البطاقة."));}
+  finally{if(modal.isConnected){save.disabled=false;save.textContent=en?"Save changes":"حفظ التعديلات";}}
+ };
 }
 async function deletePlatformCard(id){
  const item=platformAdminCards.find(x=>x.id===id);if(!item||!confirm("Delete this card?"))return;
