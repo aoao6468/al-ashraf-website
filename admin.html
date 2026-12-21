@@ -14504,7 +14504,7 @@ function platformMeetingSelected(select){return Array.from(select.selectedOption
 function platformMeetingLocalDateTime(value){const d=new Date(value);const pad=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());}
 function platformMeetingMemberLabel(p){return (document.documentElement.lang==="ar"?(p.full_name_ar||p.full_name_en):(p.full_name_en||p.full_name_ar))||p.email||p.user_id;}
 async function loadPlatformMeetingMembers(){
- const {data,error}=await supabaseClient.from("profiles").select("user_id,full_name_ar,full_name_en,email,role,status").eq("status","approved").neq("role","admin").order("full_name_en");
+ const {data,error}=await supabaseClient.from("profiles").select("user_id,full_name_ar,full_name_en,email,role,status").or("status.eq.approved,role.eq.admin").order("full_name_en");
  if(error)throw error;platformMeetingMembers=data||[];
  const members=document.getElementById("platformMeetingMembers"),organizers=document.getElementById("platformMeetingOrganizers");
  const options=platformMeetingMembers.map(p=>'<option value="'+platformAdminEscape(p.user_id)+'">'+platformAdminEscape(platformMeetingMemberLabel(p))+'</option>').join("");
