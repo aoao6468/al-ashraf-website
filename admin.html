@@ -3,75 +3,6 @@
 
 <head>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-/* PLATFORM CONTENT MANAGEMENT */
-const PLATFORM_BUCKET = "platform-media";
-let platformAdminCards=[], platformAdminWorkshops=[];
-function platformAdminNotice(message){ if(typeof showToast==="function") showToast(message); else alert(message); }
-function platformAdminEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function platformUploadImage(file,folder){
- if(!file) throw new Error("Please select an image.");
- if(!file.type.startsWith("image/") || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
- if(file.size>8*1024*1024) throw new Error("Image must be 8 MB or smaller.");
- let upload=file;
- if(typeof compressGalleryImage==="function") upload=await compressGalleryImage(file);
- const ext=upload.type==="image/webp"?"webp":upload.type==="image/png"?"png":"jpg";
- const path=folder+"/"+crypto.randomUUID()+"."+ext;
- const {error}=await supabaseClient.storage.from(PLATFORM_BUCKET).upload(path,upload,{upsert:false,contentType:upload.type,cacheControl:"31536000"});
- if(error) throw error;
- return {path,url:supabaseClient.storage.from(PLATFORM_BUCKET).getPublicUrl(path).data.publicUrl};
-}
-async function platformDeleteMedia(path){if(path) await supabaseClient.storage.from(PLATFORM_BUCKET).remove([path]);}
-function renderPlatformAdminLists(){
- const cards=document.getElementById("platformAdminCards"), workshops=document.getElementById("platformAdminWorkshops");
- if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><button type="button" onclick="deletePlatformCard(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No cards yet.</p>";
- if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.workshop_date)+' · '+platformAdminEscape(x.start_time)+' · '+platformAdminEscape(x.lecturer_name)+'</small></div><button type="button" onclick="deletePlatformWorkshop(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No upcoming workshops yet.</p>";
-}
-async function loadPlatformAdminData(){
- const [a,b]=await Promise.all([
-  supabaseClient.from("platform_cards").select("*").order("created_at",{ascending:false}),
-  supabaseClient.from("platform_workshops").select("*").order("workshop_date").order("start_time")
- ]);
- if(a.error) throw a.error;if(b.error) throw b.error;
- platformAdminCards=a.data||[];platformAdminWorkshops=b.data||[];renderPlatformAdminLists();
-}
-async function savePlatformCard(){
- const title=document.getElementById("platformCardTitle").value.trim(),description=document.getElementById("platformCardDescription").value.trim(),file=document.getElementById("platformCardImage").files[0],button=document.getElementById("platformSaveCard");
- if(!title||!file){platformAdminNotice("Enter a title and choose an image.");return;}
- button.disabled=true;let uploaded=null;
- try{
-  uploaded=await platformUploadImage(file,"cards");
-  const {error}=await supabaseClient.from("platform_cards").insert({title,description,image_url:uploaded.url,storage_path:uploaded.path});
-  if(error) throw error;
-  document.getElementById("platformCardTitle").value="";document.getElementById("platformCardDescription").value="";document.getElementById("platformCardImage").value="";
-  await loadPlatformAdminData();platformAdminNotice("Card published successfully.");
- }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save card.");}
- finally{button.disabled=false;}
-}
-async function savePlatformWorkshop(){
- const title=document.getElementById("platformWorkshopTitle").value.trim(),date=document.getElementById("platformWorkshopDate").value,start=document.getElementById("platformWorkshopStart").value,end=document.getElementById("platformWorkshopEnd").value,lecturer=document.getElementById("platformWorkshopSpeaker").value.trim(),capacity=Number(document.getElementById("platformWorkshopCapacity").value),file=document.getElementById("platformWorkshopImage").files[0],button=document.getElementById("platformSaveWorkshop");
- if(!title||!date||!start||!end||!lecturer||!file||end<=start||!Number.isInteger(capacity)||capacity<1||capacity>50){platformAdminNotice("Check all workshop fields and image. Capacity must be 1–50.");return;}
- button.disabled=true;let uploaded=null;
- try{
-  uploaded=await platformUploadImage(file,"workshops");
-  const {error}=await supabaseClient.from("platform_workshops").insert({title,workshop_date:date,start_time:start,end_time:end,lecturer_name:lecturer,max_participants:capacity,image_url:uploaded.url,storage_path:uploaded.path});
-  if(error) throw error;
-  ["platformWorkshopTitle","platformWorkshopDate","platformWorkshopStart","platformWorkshopEnd","platformWorkshopSpeaker","platformWorkshopImage"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("platformWorkshopCapacity").value="50";
-  await loadPlatformAdminData();platformAdminNotice("Workshop saved. BBB room creation is not yet connected.");
- }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save workshop.");}
- finally{button.disabled=false;}
-}
-async function deletePlatformCard(id){
- const item=platformAdminCards.find(x=>x.id===id);if(!item||!confirm("Delete this card?"))return;
- const {error}=await supabaseClient.from("platform_cards").delete().eq("id",id);if(error){platformAdminNotice(error.message);return;}
- await platformDeleteMedia(item.storage_path);await loadPlatformAdminData();platformAdminNotice("Card deleted.");
-}
-async function deletePlatformWorkshop(id){
- const item=platformAdminWorkshops.find(x=>x.id===id);if(!item||!confirm("Delete this workshop?"))return;
- const {error}=await supabaseClient.from("platform_workshops").delete().eq("id",id);if(error){platformAdminNotice(error.message);return;}
- await platformDeleteMedia(item.storage_path);await loadPlatformAdminData();platformAdminNotice("Workshop deleted.");
-}
-
 </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14431,4 +14362,74 @@ async function saveEditedImage() {
         }
     }
 }
+/* PLATFORM CONTENT MANAGEMENT */
+const PLATFORM_BUCKET = "platform-media";
+let platformAdminCards=[], platformAdminWorkshops=[];
+function platformAdminNotice(message){ if(typeof showToast==="function") showToast(message); else alert(message); }
+function platformAdminEscape(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function platformUploadImage(file,folder){
+ if(!file) throw new Error("Please select an image.");
+ if(!file.type.startsWith("image/") || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
+ if(file.size>8*1024*1024) throw new Error("Image must be 8 MB or smaller.");
+ let upload=file;
+ if(typeof compressGalleryImage==="function") upload=await compressGalleryImage(file);
+ const ext=upload.type==="image/webp"?"webp":upload.type==="image/png"?"png":"jpg";
+ const path=folder+"/"+crypto.randomUUID()+"."+ext;
+ const {error}=await supabaseClient.storage.from(PLATFORM_BUCKET).upload(path,upload,{upsert:false,contentType:upload.type,cacheControl:"31536000"});
+ if(error) throw error;
+ return {path,url:supabaseClient.storage.from(PLATFORM_BUCKET).getPublicUrl(path).data.publicUrl};
+}
+async function platformDeleteMedia(path){if(path) await supabaseClient.storage.from(PLATFORM_BUCKET).remove([path]);}
+function renderPlatformAdminLists(){
+ const cards=document.getElementById("platformAdminCards"), workshops=document.getElementById("platformAdminWorkshops");
+ if(cards) cards.innerHTML=platformAdminCards.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.description)+'</small></div><button type="button" onclick="deletePlatformCard(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No cards yet.</p>";
+ if(workshops) workshops.innerHTML=platformAdminWorkshops.map(x=>'<div class="platform-admin-row"><img src="'+platformAdminEscape(x.image_url)+'" alt=""><div><strong>'+platformAdminEscape(x.title)+'</strong><small>'+platformAdminEscape(x.workshop_date)+' · '+platformAdminEscape(x.start_time)+' · '+platformAdminEscape(x.lecturer_name)+'</small></div><button type="button" onclick="deletePlatformWorkshop(\''+x.id+'\')">Delete</button></div>').join("")||"<p>No upcoming workshops yet.</p>";
+}
+async function loadPlatformAdminData(){
+ const [a,b]=await Promise.all([
+  supabaseClient.from("platform_cards").select("*").order("created_at",{ascending:false}),
+  supabaseClient.from("platform_workshops").select("*").order("workshop_date").order("start_time")
+ ]);
+ if(a.error) throw a.error;if(b.error) throw b.error;
+ platformAdminCards=a.data||[];platformAdminWorkshops=b.data||[];renderPlatformAdminLists();
+}
+async function savePlatformCard(){
+ const title=document.getElementById("platformCardTitle").value.trim(),description=document.getElementById("platformCardDescription").value.trim(),file=document.getElementById("platformCardImage").files[0],button=document.getElementById("platformSaveCard");
+ if(!title||!file){platformAdminNotice("Enter a title and choose an image.");return;}
+ button.disabled=true;let uploaded=null;
+ try{
+  uploaded=await platformUploadImage(file,"cards");
+  const {error}=await supabaseClient.from("platform_cards").insert({title,description,image_url:uploaded.url,storage_path:uploaded.path});
+  if(error) throw error;
+  document.getElementById("platformCardTitle").value="";document.getElementById("platformCardDescription").value="";document.getElementById("platformCardImage").value="";
+  await loadPlatformAdminData();platformAdminNotice("Card published successfully.");
+ }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save card.");}
+ finally{button.disabled=false;}
+}
+async function savePlatformWorkshop(){
+ const title=document.getElementById("platformWorkshopTitle").value.trim(),date=document.getElementById("platformWorkshopDate").value,start=document.getElementById("platformWorkshopStart").value,end=document.getElementById("platformWorkshopEnd").value,lecturer=document.getElementById("platformWorkshopSpeaker").value.trim(),capacity=Number(document.getElementById("platformWorkshopCapacity").value),file=document.getElementById("platformWorkshopImage").files[0],button=document.getElementById("platformSaveWorkshop");
+ if(!title||!date||!start||!end||!lecturer||!file||end<=start||!Number.isInteger(capacity)||capacity<1||capacity>50){platformAdminNotice("Check all workshop fields and image. Capacity must be 1–50.");return;}
+ button.disabled=true;let uploaded=null;
+ try{
+  uploaded=await platformUploadImage(file,"workshops");
+  const {error}=await supabaseClient.from("platform_workshops").insert({title,workshop_date:date,start_time:start,end_time:end,lecturer_name:lecturer,max_participants:capacity,image_url:uploaded.url,storage_path:uploaded.path});
+  if(error) throw error;
+  ["platformWorkshopTitle","platformWorkshopDate","platformWorkshopStart","platformWorkshopEnd","platformWorkshopSpeaker","platformWorkshopImage"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("platformWorkshopCapacity").value="50";
+  await loadPlatformAdminData();platformAdminNotice("Workshop saved. BBB room creation is not yet connected.");
+ }catch(e){if(uploaded) await platformDeleteMedia(uploaded.path);console.error(e);platformAdminNotice(e.message||"Could not save workshop.");}
+ finally{button.disabled=false;}
+}
+async function deletePlatformCard(id){
+ const item=platformAdminCards.find(x=>x.id===id);if(!item||!confirm("Delete this card?"))return;
+ const {error}=await supabaseClient.from("platform_cards").delete().eq("id",id);if(error){platformAdminNotice(error.message);return;}
+ await platformDeleteMedia(item.storage_path);await loadPlatformAdminData();platformAdminNotice("Card deleted.");
+}
+async function deletePlatformWorkshop(id){
+ const item=platformAdminWorkshops.find(x=>x.id===id);if(!item||!confirm("Delete this workshop?"))return;
+ const {error}=await supabaseClient.from("platform_workshops").delete().eq("id",id);if(error){platformAdminNotice(error.message);return;}
+ await platformDeleteMedia(item.storage_path);await loadPlatformAdminData();platformAdminNotice("Workshop deleted.");
+}
+
+
 </script>
