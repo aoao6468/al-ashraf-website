@@ -5608,9 +5608,9 @@ remove project quick action                                <button
                     </div></div>
                     <div class="panel platform-meetings"><div class="panel-header"><div class="panel-title"><i class="fa-solid fa-video"></i><h3 data-i18n="meetingManagement">Meeting Management</h3></div></div><div class="panel-body platform-form">
                         <p data-i18n="meetingManagementDescription">Create members-only meetings, assign organizers and control member access.</p>
-                        <div class="platform-two"><div><label for="platformMeetingTitle" data-i18n="meetingTitle">Meeting title</label><input id="platformMeetingTitle" type="text"></div><div><label for="platformMeetingDate" data-i18n="meetingDate">Meeting date</label><input id="platformMeetingDate" type="date"></div><div><label for="platformMeetingTime" data-i18n="meetingTime">Start time</label><input id="platformMeetingTime" type="time"></div><div><label for="platformMeetingDuration" data-i18n="meetingDuration">Duration (minutes)</label><input id="platformMeetingDuration" type="number" min="15" step="15" value="60"></div><div><label for="platformMeetingMembers" data-i18n="allowedMembers">Allowed members</label><select id="platformMeetingMembers" multiple disabled></select></div><div><label for="platformMeetingOrganizers" data-i18n="meetingOrganizers">Meeting organizers</label><select id="platformMeetingOrganizers" multiple disabled></select></div></div>
-                        <button type="button" class="btn btn-primary" disabled><i class="fa-solid fa-video"></i><span data-i18n="createMeeting">Create meeting</span></button>
-                        <div class="platform-list-placeholder" data-i18n="meetingListPlaceholder">Scheduled and live meetings will appear here after the secure service connection is implemented.</div>
+                        <div class="platform-two"><div><label for="platformMeetingTitle" data-i18n="meetingTitle">Meeting title</label><input id="platformMeetingTitle" type="text" maxlength="180"></div><div><label for="platformMeetingDate" data-i18n="meetingDate">Meeting date</label><input id="platformMeetingDate" type="date"></div><div><label for="platformMeetingTime" data-i18n="meetingTime">Start time</label><input id="platformMeetingTime" type="time"></div><div><label for="platformMeetingDuration" data-i18n="meetingDuration">Duration (minutes)</label><input id="platformMeetingDuration" type="number" min="15" max="480" step="15" value="60"></div><div><label for="platformMeetingMembers" data-i18n="allowedMembers">Allowed members</label><select id="platformMeetingMembers" multiple size="6"></select><small data-i18n="meetingMembersHint">Use Ctrl or Cmd to select multiple members.</small></div><div><label for="platformMeetingOrganizers" data-i18n="meetingOrganizers">Meeting organizers</label><select id="platformMeetingOrganizers" multiple size="6"></select><small data-i18n="meetingOrganizersHint">Organizers must also be selected as allowed members.</small></div></div>
+                        <div style="display:flex;gap:9px;flex-wrap:wrap"><button id="platformSaveMeeting" type="button" class="btn btn-primary" onclick="savePlatformMeeting()"><i class="fa-solid fa-video"></i><span data-i18n="createMeeting">Create meeting</span></button><button id="platformCancelEditMeeting" type="button" class="btn btn-outline" style="display:none" onclick="resetPlatformMeetingForm()" data-i18n="cancelEditMeeting">Cancel edit</button></div>
+                        <div id="platformAdminMeetings" class="platform-admin-list platform-list-placeholder" aria-live="polite">Loading meetings…</div>
                     </div></div>
                 </div>
             </section>
@@ -11199,7 +11199,10 @@ const translations = {
         allowedMembers: "Allowed members",
         meetingOrganizers: "Meeting organizers",
         createMeeting: "Create meeting",
-        meetingListPlaceholder: "Scheduled and live meetings will appear here after the secure service connection is implemented.",
+        meetingListPlaceholder: "Scheduled and live meetings will appear here.",
+        meetingMembersHint: "Use Ctrl or Cmd to select multiple members.",
+        meetingOrganizersHint: "Organizers must also be selected as allowed members.",
+        cancelEditMeeting: "Cancel edit",
 
         manageWebsite:
             "Manage your organization website",
@@ -11465,7 +11468,10 @@ const translations = {
         allowedMembers: "الأعضاء المسموح لهم",
         meetingOrganizers: "منظمو الاجتماع",
         createMeeting: "إنشاء الاجتماع",
-        meetingListPlaceholder: "ستظهر الاجتماعات المجدولة والجارية هنا بعد تنفيذ الربط الآمن بالخدمة.",
+        meetingListPlaceholder: "الاجتماعات المجدولة والجارية.",
+        meetingMembersHint: "استخدم Ctrl أو Cmd لاختيار أكثر من عضو.",
+        meetingOrganizersHint: "يجب اختيار المنظمين أيضاً ضمن الأعضاء المسموح لهم.",
+        cancelEditMeeting: "إلغاء التعديل",
 
         manageWebsite:
             "إدارة موقع المنظمة",
@@ -14487,4 +14493,65 @@ async function deletePlatformWorkshop(id){
 }
 
 
+
+let platformAdminMeetings=[],platformMeetingMembers=[],platformEditingMeetingId=null;
+function platformMeetingSelected(select){return Array.from(select.selectedOptions).map(o=>o.value);}
+function platformMeetingLocalDateTime(value){const d=new Date(value);const pad=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());}
+function platformMeetingMemberLabel(p){return (document.documentElement.lang==="ar"?(p.full_name_ar||p.full_name_en):(p.full_name_en||p.full_name_ar))||p.email||p.user_id;}
+async function loadPlatformMeetingMembers(){
+ const {data,error}=await supabaseClient.from("profiles").select("user_id,full_name_ar,full_name_en,email,role,status").eq("status","approved").neq("role","admin").order("full_name_en");
+ if(error)throw error;platformMeetingMembers=data||[];
+ const members=document.getElementById("platformMeetingMembers"),organizers=document.getElementById("platformMeetingOrganizers");
+ const options=platformMeetingMembers.map(p=>'<option value="'+platformAdminEscape(p.user_id)+'">'+platformAdminEscape(platformMeetingMemberLabel(p))+'</option>').join("");
+ members.innerHTML=options;organizers.innerHTML=options;
+}
+async function loadPlatformMeetings(){
+ const box=document.getElementById("platformAdminMeetings");if(!box)return;
+ box.textContent=document.documentElement.lang==="ar"?"جارٍ تحميل الاجتماعات…":"Loading meetings…";
+ const {data,error}=await supabaseClient.functions.invoke("bbb-list-meetings",{body:{}});
+ if(error||!data?.success)throw error||new Error(data?.error||"Could not load meetings");
+ platformAdminMeetings=data.meetings||[];renderPlatformMeetings();
+}
+function renderPlatformMeetings(){
+ const box=document.getElementById("platformAdminMeetings");if(!box)return;const ar=document.documentElement.lang==="ar";
+ if(!platformAdminMeetings.length){box.innerHTML='<p>'+(ar?"لا توجد اجتماعات حتى الآن.":"No meetings yet.")+'</p>';return;}
+ box.innerHTML=platformAdminMeetings.map(m=>{
+ const status=m.status==="cancelled"?(ar?"ملغي":"Cancelled"):m.status==="completed"?(ar?"منتهي":"Completed"):m.is_running?(ar?"جارٍ الآن":"Live"): (ar?"مجدول":"Scheduled");
+ const date=new Date(m.scheduled_at).toLocaleString(ar?"ar":"en",{dateStyle:"medium",timeStyle:"short"});
+ return '<div class="platform-admin-row"><div style="min-width:0;flex:1"><strong>'+platformAdminEscape(m.title)+'</strong><small>'+platformAdminEscape(date)+' · '+platformAdminEscape(m.duration_minutes)+' '+(ar?"دقيقة":"min")+'</small><small>'+platformAdminEscape(status)+' · '+(m.bbb_created?"BBB: Connected":"BBB: Not connected")+'</small></div><div class="platform-admin-actions">'+(m.status==="scheduled"&&!m.bbb_created?'<button type="button" onclick="retryPlatformMeetingRoom(\''+platformAdminEscape(m.id)+'\')">'+(ar?"تجهيز الغرفة":"Prepare room")+'</button>':'')+(m.status==="scheduled"?'<button type="button" class="platform-edit-btn" onclick="editPlatformMeeting(\''+platformAdminEscape(m.id)+'\')">'+(ar?"تعديل":"Edit")+'</button><button type="button" class="platform-delete-btn" onclick="cancelPlatformMeeting(\''+platformAdminEscape(m.id)+'\')">'+(ar?"إلغاء الاجتماع":"Cancel")+'</button>':'')+'</div></div>';
+ }).join("");
+}
+async function savePlatformMeeting(){
+ const title=document.getElementById("platformMeetingTitle").value.trim(),date=document.getElementById("platformMeetingDate").value,time=document.getElementById("platformMeetingTime").value,duration=Number(document.getElementById("platformMeetingDuration").value),members=platformMeetingSelected(document.getElementById("platformMeetingMembers")),organizers=platformMeetingSelected(document.getElementById("platformMeetingOrganizers")),button=document.getElementById("platformSaveMeeting");
+ if(title.length<2||!date||!time||!Number.isInteger(duration)||duration<15||duration>480||!members.length||organizers.some(id=>!members.includes(id))){platformAdminNotice(document.documentElement.lang==="ar"?"تحقق من البيانات واختر عضواً واحداً على الأقل، واجعل المنظمين ضمن الأعضاء المختارين.":"Check the fields, select at least one member, and include organizers in the allowed members.");return;}
+ const scheduledAt=new Date(date+"T"+time);if(Number.isNaN(scheduledAt.getTime()))return;
+ button.disabled=true;
+ try{
+  const action=platformEditingMeetingId?"update":"create",body={action,title,scheduledAt:scheduledAt.toISOString(),durationMinutes:duration,memberIds:members,organizerIds:organizers};
+  if(platformEditingMeetingId)body.meetingId=platformEditingMeetingId;
+  const {data,error}=await supabaseClient.functions.invoke("bbb-manage-meetings",{body});
+  if(error||!data?.success)throw error||new Error(data?.error||"Meeting save failed");
+  resetPlatformMeetingForm();await loadPlatformMeetings();platformAdminNotice(data.roomReady===false?(document.documentElement.lang==="ar"?"تم حفظ الاجتماع، لكن تعذر تجهيز غرفة BBB. أعد المحاولة من القائمة.":"Meeting saved, but BBB room preparation failed. Retry from the list."):(document.documentElement.lang==="ar"?"تم حفظ الاجتماع بنجاح وتجهيز الغرفة.":"Meeting saved and room prepared."));
+ }catch(e){console.error("Meeting save failed",e);platformAdminNotice(e.message||"Could not save meeting.");}
+ finally{button.disabled=false;}
+}
+function resetPlatformMeetingForm(){
+ platformEditingMeetingId=null;document.getElementById("platformMeetingTitle").value="";document.getElementById("platformMeetingDate").value="";document.getElementById("platformMeetingTime").value="";document.getElementById("platformMeetingDuration").value="60";
+ for(const id of ["platformMeetingMembers","platformMeetingOrganizers"])Array.from(document.getElementById(id).options).forEach(o=>o.selected=false);
+ document.getElementById("platformSaveMeeting").querySelector("span").textContent=document.documentElement.lang==="ar"?"إنشاء الاجتماع":"Create meeting";
+ document.getElementById("platformCancelEditMeeting").style.display="none";
+}
+async function editPlatformMeeting(id){
+ const m=platformAdminMeetings.find(x=>x.id===id);if(!m)return;
+ platformEditingMeetingId=id;document.getElementById("platformMeetingTitle").value=m.title;const local=platformMeetingLocalDateTime(m.scheduled_at);document.getElementById("platformMeetingDate").value=local.slice(0,10);document.getElementById("platformMeetingTime").value=local.slice(11,16);document.getElementById("platformMeetingDuration").value=m.duration_minutes;
+ const {data,error}=await supabaseClient.functions.invoke("bbb-manage-meetings",{body:{action:"get_access",meetingId:id}});
+ if(error||!data?.success){platformEditingMeetingId=null;platformAdminNotice(document.documentElement.lang==="ar"?"تعذر تحميل صلاحيات الاجتماع.":"Could not load meeting permissions.");return;}
+ const set=new Set(data.members||[]),org=new Set(data.organizers||[]);
+ Array.from(document.getElementById("platformMeetingMembers").options).forEach(o=>o.selected=set.has(o.value));
+ Array.from(document.getElementById("platformMeetingOrganizers").options).forEach(o=>o.selected=org.has(o.value));
+ document.getElementById("platformSaveMeeting").querySelector("span").textContent=document.documentElement.lang==="ar"?"حفظ التعديلات":"Save changes";document.getElementById("platformCancelEditMeeting").style.display="inline-flex";document.getElementById("platformMeetingTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function retryPlatformMeetingRoom(id){try{const {data,error}=await supabaseClient.functions.invoke("bbb-manage-meetings",{body:{action:"retry_room",meetingId:id}});if(error||!data?.success)throw error||new Error(data?.error||"Room setup failed");await loadPlatformMeetings();platformAdminNotice(document.documentElement.lang==="ar"?"تم تجهيز غرفة الاجتماع.":"Meeting room prepared.");}catch(e){platformAdminNotice(e.message||"Could not prepare meeting room.");}}
+async function cancelPlatformMeeting(id){if(!confirm(document.documentElement.lang==="ar"?"هل تريد إلغاء هذا الاجتماع؟":"Cancel this meeting?"))return;try{const {data,error}=await supabaseClient.functions.invoke("bbb-manage-meetings",{body:{action:"cancel",meetingId:id}});if(error||!data?.success)throw error||new Error(data?.error||"Cancel failed");await loadPlatformMeetings();platformAdminNotice(document.documentElement.lang==="ar"?"تم إلغاء الاجتماع.":"Meeting cancelled.");}catch(e){platformAdminNotice(e.message||"Could not cancel meeting.");}}
+async function initPlatformMeetingAdmin(){try{await loadPlatformMeetingMembers();await loadPlatformMeetings();}catch(e){console.error("Meeting admin initialization failed",e);platformAdminNotice(e.message||"Could not initialize meeting management.");}}
 </script>
