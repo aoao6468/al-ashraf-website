@@ -72,19 +72,25 @@
     .platform-subheading h3 { margin:0; color:#083d2a; font-size:21px; font-weight:800; }
     .platform-subheading span { color:#7a867f; font-size:12px; margin-inline-start:auto; }
 
-    .platform-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:23px; }
-    .platform-card { overflow:hidden; border:1px solid #e4eee9; border-radius:18px; background:#fff; box-shadow:0 10px 30px rgba(8,61,42,.07); }
-    .platform-card-image { height:210px; background:linear-gradient(135deg,#eaf7f1,#d7eee2); display:grid; place-items:center; color:#16845b; font-size:35px; }
-    .platform-card-image img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
-    .platform-card-body { padding:19px 20px 22px; }
-    .platform-card h4 { color:#083d2a; font-size:17px; line-height:1.6; margin:0 0 8px; }
-    .platform-card p { color:#64736b; font-size:13px; line-height:1.9; margin:0; }
+    /* Refined training cards — Al-Ashraf visual identity */
+    .platform-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:stretch; }
+    .platform-card { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #dcebe2; border-radius:22px; background:#fff; box-shadow:0 12px 32px rgba(8,61,42,.075); transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease; }
+    .platform-card:before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,#a9e7c8,#16845b,#083d2a); z-index:2; }
+    .platform-card:hover { transform:translateY(-6px); border-color:#a9d8bd; box-shadow:0 20px 42px rgba(8,61,42,.14); }
+    .platform-card-image { position:relative; width:100%; aspect-ratio:16/10; min-height:190px; max-height:245px; padding:14px; overflow:hidden; display:grid; place-items:center; background:radial-gradient(circle at 50% 35%,#fff 0,#f4faf6 58%,#e6f3eb 100%); color:#16845b; font-size:38px; border-bottom:1px solid #edf4ef; }
+    .platform-card-image:after { content:""; position:absolute; inset:auto 18px 0; height:1px; background:linear-gradient(90deg,transparent,#a9e7c8,transparent); }
+    .platform-card-image img { width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; display:block; border-radius:12px; }
+    .platform-card-body { position:relative; flex:1; padding:20px 22px 23px; text-align:start; }
+    .platform-card-body:before { content:""; display:block; width:34px; height:3px; border-radius:8px; background:#16845b; margin-bottom:13px; }
+    .platform-card h4 { color:#083d2a; font-size:18px; line-height:1.65; margin:0 0 9px; font-weight:800; }
+    .platform-card p { color:#64736b; font-size:13px; line-height:1.95; margin:0; }
 
-    .upcoming-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
-    .upcoming-card { display:grid; grid-template-columns:190px minmax(0,1fr); overflow:hidden; border:1px solid #e1eee7; border-radius:19px; background:#fff; box-shadow:0 12px 34px rgba(8,61,42,.07); }
-    .upcoming-image { min-height:235px; background:linear-gradient(145deg,#dff2e8,#b9dfca); display:grid; place-items:center; color:#16845b; font-size:32px; }
-    .upcoming-image img { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
-    .upcoming-content { padding:19px; min-width:0; }
+    .upcoming-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:stretch; }
+    .upcoming-card { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #dcebe2; border-radius:22px; background:#fff; box-shadow:0 12px 32px rgba(8,61,42,.075); transition:transform .28s ease,box-shadow .28s ease; }
+    .upcoming-card:hover { transform:translateY(-5px); box-shadow:0 20px 42px rgba(8,61,42,.13); }
+    .upcoming-image { position:relative; width:100%; aspect-ratio:16/9; min-height:190px; max-height:250px; padding:14px; overflow:hidden; display:grid; place-items:center; background:radial-gradient(circle at 50% 35%,#fff 0,#f4faf6 58%,#e6f3eb 100%); color:#16845b; font-size:35px; border-bottom:1px solid #edf4ef; }
+    .upcoming-image img { width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; display:block; border-radius:12px; }
+    .upcoming-content { padding:21px 22px 23px; min-width:0; }
     .upcoming-content h4 { color:#083d2a; font-size:17px; margin:0 0 13px; line-height:1.6; }
     .upcoming-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px 13px; }
     .upcoming-meta div { display:flex; align-items:flex-start; gap:8px; color:#5c6d63; font-size:12px; line-height:1.7; }
