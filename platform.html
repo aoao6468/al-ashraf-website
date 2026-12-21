@@ -471,7 +471,7 @@ async function loadPublicPlatform() {
   cardsBox.innerHTML=cardsResult.data.length ? cardsResult.data.map(x=>'<article class="platform-card"><div class="platform-card-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-solid fa-image"></i>')+'</div><div class="platform-card-body"><h4>'+platformText(x.title)+'</h4><p>'+platformText(x.description)+'</p></div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No cards published yet":"لا توجد بطاقات منشورة حالياً","fa-solid fa-chalkboard-user");
   workshopsBox.innerHTML=workshopsResult.data.length ? workshopsResult.data.map(x=>'<article class="upcoming-card"><div class="upcoming-image">'+(x.image_url?'<img src="'+platformText(x.image_url)+'" alt="'+platformText(x.title)+'" loading="lazy">':'<i class="fa-regular fa-calendar-check"></i>')+'</div><div class="upcoming-content"><h4>'+platformText(x.title)+'</h4><div class="upcoming-meta"><div><i class="fa-regular fa-calendar"></i>'+platformText(x.workshop_date)+'</div><div><i class="fa-regular fa-clock"></i>'+platformText(x.start_time.slice(0,5))+' – '+platformText(x.end_time.slice(0,5))+'</div><div><i class="fa-solid fa-user-tie"></i>'+platformText(x.lecturer_name)+'</div><div><i class="fa-solid fa-users"></i>'+platformText(x.max_participants)+'</div></div><div class="countdown"><i class="fa-solid fa-hourglass-half"></i><strong data-workshop-date="'+platformText(x.workshop_date)+'T'+platformText(x.start_time)+'">—</strong></div>'+(x.bbb_created?'<form class="workshop-join-form" data-workshop-id="'+platformText(x.id)+'"><label>'+ (document.documentElement.lang==="en"?"Your name":"اسمك") +'</label><div class="workshop-join-controls"><input name="participantName" type="text" minlength="2" maxlength="80" autocomplete="name" required placeholder="'+(document.documentElement.lang==="en"?"Enter your name":"أدخل اسمك")+'"><button type="submit"><i class="fa-solid fa-video"></i> '+(document.documentElement.lang==="en"?"Join workshop":"انضم إلى الورشة")+'</button></div><p class="workshop-join-status" aria-live="polite"></p></form>':'<div class="workshop-not-ready">'+(document.documentElement.lang==="en"?"Online room is being prepared":"يجري تجهيز قاعة الورشة")+'</div>')+'</div></article>').join("") : platformEmpty(document.documentElement.lang==="en"?"No upcoming workshops yet":"لا توجد ورش قادمة حالياً","fa-regular fa-calendar-check");
   workshopsBox.querySelectorAll(".workshop-join-form").forEach(form=>form.addEventListener("submit",event=>{event.preventDefault();handleWorkshopJoin(form);}));
-  updatePlatformCountdowns();
+  startPlatformCountdown();
  } catch(error) {
   console.error("Platform content load failed",error);
   cardsBox.innerHTML=platformEmpty("تعذر تحميل البطاقات حالياً","fa-solid fa-triangle-exclamation");
@@ -493,12 +493,28 @@ async function handleWorkshopJoin(form){
 }
 function updatePlatformCountdowns(){
  document.querySelectorAll("[data-workshop-date]").forEach(el=>{
-  const target=new Date(el.dataset.workshopDate).getTime(),diff=target-Date.now();
-  if(!Number.isFinite(target)) {el.textContent="";return;}
-  if(diff<=0){el.textContent=document.documentElement.lang==="en"?"Starting / in progress":"بدأ موعد الورشة";return;}
-  const days=Math.floor(diff/86400000),hours=Math.floor(diff%86400000/3600000),mins=Math.floor(diff%3600000/60000);
-  el.textContent=document.documentElement.lang==="en"?days+"d "+hours+"h "+mins+"m":days+" يوم "+hours+" ساعة "+mins+" دقيقة";
+  const target=new Date(el.dataset.workshopDate).getTime();
+  const diff=target-Date.now();
+  if(!Number.isFinite(target)){el.textContent=document.documentElement.lang==="en"?"Time unavailable":"الوقت غير متاح";return;}
+  if(diff<=0){
+   el.textContent=document.documentElement.lang==="en"?"Workshop start time reached":"حان وقت بدء الورشة";
+   return;
+  }
+  const days=Math.floor(diff/86400000);
+  const hours=Math.floor((diff%86400000)/3600000);
+  const mins=Math.floor((diff%3600000)/60000);
+  const secs=Math.floor((diff%60000)/1000);
+  const pad=value=>String(value).padStart(2,"0");
+  el.textContent=document.documentElement.lang==="en"
+   ? days+"d "+pad(hours)+"h "+pad(mins)+"m "+pad(secs)+"s"
+   : days+" يوم "+pad(hours)+" ساعة "+pad(mins)+" دقيقة "+pad(secs)+" ثانية";
  });
+}
+let platformCountdownTimer=null;
+function startPlatformCountdown(){
+ updatePlatformCountdowns();
+ if(platformCountdownTimer) clearInterval(platformCountdownTimer);
+ platformCountdownTimer=setInterval(updatePlatformCountdowns,1000);
 }
 document.addEventListener("DOMContentLoaded",loadPublicPlatform);
 
