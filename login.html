@@ -2992,7 +2992,13 @@ form.addEventListener(
             if (profile.status === "approved" && requestedMeetingId && loginParams.get("next") === "meeting") {
                 showMessage("تم تسجيل الدخول بنجاح، جارٍ التحقق من صلاحية دخول الاجتماع...", "success");
                 try {
-                    const displayName = (data.user.user_metadata?.full_name || emailValue.split("@")[0] || "Member").toString().slice(0, 80);
+                    const enteredName = window.prompt("للدخول إلى الاجتماع، يرجى كتابة اسمك الذي سيظهر للمشاركين:", "");
+                    const displayName = String(enteredName || "").trim().replace(/\s+/g, " ");
+                    if (displayName.length < 2 || displayName.length > 80 || /[<>\u0000-\u001f]/.test(displayName)) {
+                        showMessage("يرجى كتابة اسم صحيح من حرفين إلى 80 حرفاً للمتابعة إلى الاجتماع.");
+                        loading(false);
+                        return;
+                    }
                     const { data: meetingResult, error: meetingError } = await supabaseClient.functions.invoke("bbb-join-meeting", {
                         body: { meetingId: requestedMeetingId, name: displayName }
                     });
