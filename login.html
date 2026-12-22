@@ -3111,10 +3111,13 @@ form.addEventListener(
                 profile.status === "pending"
             ) {
 
-                // Keep the authenticated session, but do not grant member-area access.
+                await supabaseClient
+                    .auth
+                    .signOut();
+
                 showMessage(
-                    "تم تسجيل الدخول بنجاح، لكن طلب عضويتك لا يزال قيد مراجعة الإدارة. ستتمكن من دخول المنصة بعد اعتماد طلبك.",
-                    "success"
+                    "حسابك قيد المراجعة. لا يمكنك تسجيل الدخول إلى منصة الأعضاء إلا بعد اعتماد الإدارة. ستصلك رسالة على بريدك الإلكتروني عند الموافقة.",
+                    "error"
                 );
 
                 loading(false);
@@ -3572,7 +3575,10 @@ registerForm.addEventListener(
 
                 registerForm.reset();
 
-                registerLoading(false);
+            // New registrations remain signed out until an administrator approves them.
+            await supabaseClient.auth.signOut();
+
+            registerLoading(false);
 
                 return;
 
