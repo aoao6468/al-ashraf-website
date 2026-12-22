@@ -3111,15 +3111,11 @@ form.addEventListener(
                 profile.status === "pending"
             ) {
 
-                await supabaseClient
-                    .auth
-                    .signOut();
-
-
+                // Keep the authenticated session, but do not grant member-area access.
                 showMessage(
-                    "حسابك قيد المراجعة. يرجى انتظار اعتماد الإدارة قبل الدخول إلى منصة الأعضاء."
+                    "تم تسجيل الدخول بنجاح، لكن طلب عضويتك لا يزال قيد مراجعة الإدارة. ستتمكن من دخول المنصة بعد اعتماد طلبك.",
+                    "success"
                 );
-
 
                 loading(false);
 
@@ -3569,7 +3565,7 @@ registerForm.addEventListener(
             if (!data.session) {
 
                 showRegisterMessage(
-                    "تم إنشاء حسابك بنجاح. يرجى تأكيد بريدك الإلكتروني، ثم انتظار اعتماد الإدارة.",
+                    "تم إنشاء الحساب، لكن إعداد تأكيد البريد الإلكتروني لا يزال مفعّلاً. يرجى المحاولة لاحقاً بعد تحديث إعدادات التسجيل.",
                     "success"
                 );
 
@@ -3596,15 +3592,7 @@ registerForm.addEventListener(
             registerForm.reset();
 
 
-            /*
-             * تسجيل الخروج حتى لا يدخل العضو
-             * قبل موافقة الإدارة
-             */
-
-            await supabaseClient
-                .auth
-                .signOut();
-
+            // Keep the new session active; member-area access remains gated by admin approval.
 
             registerLoading(false);
 
