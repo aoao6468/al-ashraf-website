@@ -14734,8 +14734,9 @@ async function loadPlatformMeetingMembers(){
  const {data,error}=await supabaseClient.from("profiles").select("user_id,full_name_ar,full_name_en,email,role,status").or("status.eq.approved,role.eq.admin").order("full_name_en");
  if(error)throw error;platformMeetingMembers=data||[];
  const members=document.getElementById("platformMeetingMembers"),organizers=document.getElementById("platformMeetingOrganizers");
- const options=platformMeetingMembers.map(p=>'<option value="'+platformAdminEscape(p.user_id)+'">'+platformAdminEscape(platformMeetingMemberLabel(p))+'</option>').join("");
- members.innerHTML=options;organizers.innerHTML=options;
+ const memberOptions=platformMeetingMembers.filter(p=>p.role!=="admin").map(p=>'<option value="'+platformAdminEscape(p.user_id)+'">'+platformAdminEscape(platformMeetingMemberLabel(p))+'</option>').join("");
+ const organizerOptions=platformMeetingMembers.map(p=>'<option value="'+platformAdminEscape(p.user_id)+'">'+platformAdminEscape(platformMeetingMemberLabel(p))+'</option>').join("");
+ members.innerHTML=memberOptions;organizers.innerHTML=organizerOptions;
 }
 async function loadPlatformMeetings(){
  const box=document.getElementById("platformAdminMeetings");if(!box)return;
@@ -14755,7 +14756,7 @@ function renderPlatformMeetings(){
 }
 async function savePlatformMeeting(){
  const title=document.getElementById("platformMeetingTitle").value.trim(),date=document.getElementById("platformMeetingDate").value,time=document.getElementById("platformMeetingTime").value,duration=Number(document.getElementById("platformMeetingDuration").value),members=platformMeetingSelected(document.getElementById("platformMeetingMembers")),organizers=platformMeetingSelected(document.getElementById("platformMeetingOrganizers")),button=document.getElementById("platformSaveMeeting");
- if(title.length<2||!date||!time||!Number.isInteger(duration)||duration<15||duration>480||!members.length||organizers.some(id=>!members.includes(id))){platformAdminNotice(document.documentElement.lang==="ar"?"تحقق من البيانات واختر عضواً واحداً على الأقل، واجعل المنظمين ضمن الأعضاء المختارين.":"Check the fields, select at least one member, and include organizers in the allowed members.");return;}
+ if(title.length<2||!date||!time||!Number.isInteger(duration)||duration<15||duration>480||!members.length){platformAdminNotice(document.documentElement.lang==="ar"?"تحقق من البيانات واختر عضواً واحداً على الأقل، واجعل المنظمين ضمن الأعضاء المختارين.":"Check the fields, select at least one member, and include organizers in the allowed members.");return;}
  const scheduledAt=new Date(date+"T"+time);if(Number.isNaN(scheduledAt.getTime()))return;
  button.disabled=true;
  try{
