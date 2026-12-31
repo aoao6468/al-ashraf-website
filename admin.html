@@ -14764,7 +14764,7 @@ async function savePlatformMeeting(){
   if(platformEditingMeetingId)body.meetingId=platformEditingMeetingId;
   const {data,error}=await supabaseClient.functions.invoke("bbb-manage-meetings",{body});
   if(error||!data?.success)throw error||new Error(data?.error||"Meeting save failed");
-  resetPlatformMeetingForm();await loadPlatformMeetings();platformAdminNotice(data.roomReady===false?(document.documentElement.lang==="ar"?"تم حفظ الاجتماع، لكن تعذر تجهيز غرفة BBB. أعد المحاولة من القائمة.":"Meeting saved, but BBB room preparation failed. Retry from the list."):(document.documentElement.lang==="ar"?"تم حفظ الاجتماع بنجاح وتجهيز الغرفة.":"Meeting saved and room prepared."));
+  resetPlatformMeetingForm();await loadPlatformMeetings();platformAdminNotice(data.roomScheduled?(document.documentElement.lang==="ar"?"تم حفظ الاجتماع. ستُنشأ غرفة BBB تلقائياً عند موعد البداية.":"Meeting saved. The BBB room will be created automatically at the scheduled start time."):(data.roomReady===false?(document.documentElement.lang==="ar"?"تم حفظ الاجتماع، لكن الغرفة لم تصبح جاهزة بعد.":"Meeting saved, but the room is not ready yet."):(document.documentElement.lang==="ar"?"تم حفظ الاجتماع بنجاح.":"Meeting saved successfully.")));
  }catch(e){console.error("Meeting save failed",e);platformAdminNotice(e.message||"Could not save meeting.");}
  finally{button.disabled=false;}
 }
